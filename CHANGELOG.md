@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [3db88d9] - 2026-12-24 23:30:19 IST
+
+- **Progression**: `7dc9035` --> `81ceb45` --> `3db88d9`
+- **Old Commit Hash**: `7dc9035` (changelog commit: `81ceb45`)
+- **New Commit Hash**: `3db88d9`
+- **Timestamp (IST)**: `2026-12-24 23:30:19 IST`
+- **Commit Message**: `feat(phase-4): add Calendo logo, splash screen, welcome, and 3-step onboarding`
+
+### Progression Summary
+Generated original Calendo app icons and built CalendoLogo plus animated CalendoSplash screen with expo-splash-screen.
+Implemented WelcomeScreen and 3-step OnboardingFlow with Skip, Previous, Next, and Get Started navigation.
+Added AsyncStorage onboarding persistence, Expo Router entry/tab wiring, and unit/integration tests (15/15 passing).
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-24__23-09-27.log (1,111 bytes).
+Log records typing the Phase 4 splash/onboarding requirements and commit command in VS Code, matching the committed deliverables.
+
+---
+
 ## [7dc9035] - 2026-12-24 23:18:16 IST
 
 - **Progression**: `172ddb2` --> `a84cbe2` --> `7dc9035`
