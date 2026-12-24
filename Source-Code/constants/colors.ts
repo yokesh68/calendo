@@ -1,0 +1,82 @@
+import type { ColorTokens } from '../types/theme';
+
+/**
+ * Light theme built directly around CALENDO's brand anchor tokens:
+ * Primary #2563EB, Secondary #60A5FA, Background #F8FAFC,
+ * Text #172554, Success #16A34A, Warning #F59E0B.
+ */
+export const LIGHT_COLORS: ColorTokens = {
+  primary: '#2563EB',
+  primaryPressed: '#1D4ED8',
+  primarySoft: '#EFF6FF',
+  secondary: '#60A5FA',
+  secondarySoft: '#DBEAFE',
+  background: '#F8FAFC',
+  surface: '#FFFFFF',
+  surfaceElevated: '#FFFFFF',
+  surfaceMuted: '#F1F5F9',
+  text: '#172554',
+  textSecondary: '#475569',
+  textMuted: '#64748B',
+  textOnPrimary: '#FFFFFF',
+  border: '#E2E8F0',
+  borderStrong: '#CBD5E1',
+  success: '#16A34A',
+  successSoft: '#DCFCE7',
+  warning: '#F59E0B',
+  warningSoft: '#FEF3C7',
+  error: '#DC2626',
+  errorSoft: '#FEE2E2',
+  info: '#2563EB',
+  infoSoft: '#DBEAFE',
+  overlay: 'rgba(23, 37, 84, 0.45)',
+  tabBarBackground: '#FFFFFF',
+  tabBarBorder: '#E2E8F0',
+  weekendTint: '#F1F5F9',
+  gazetted: '#2563EB',
+  publicHoliday: '#16A34A',
+  restrictedHoliday: '#F59E0B',
+  bankHoliday: '#60A5FA',
+  festival: '#7C3AED',
+  personalEvent: '#0F766E',
+};
+
+/**
+ * Dark theme preserving CALENDO's brand identity and high legibility
+ * for both English and Tamil scripts on OLED/dark Android screens.
+ */
+export const DARK_COLORS: ColorTokens = {
+  primary: '#3B82F6',
+  primaryPressed: '#2563EB',
+  primarySoft: 'rgba(37, 99, 235, 0.2)',
+  secondary: '#60A5FA',
+  secondarySoft: 'rgba(96, 165, 250, 0.18)',
+  background: '#0B1220',
+  surface: '#111A2E',
+  surfaceElevated: '#17233D',
+  surfaceMuted: '#1E293B',
+  text: '#F8FAFC',
+  textSecondary: '#CBD5E1',
+  textMuted: '#94A3B8',
+  textOnPrimary: '#FFFFFF',
+  border: '#1E293B',
+  borderStrong: '#334155',
+  success: '#22C55E',
+  successSoft: 'rgba(22, 163, 74, 0.2)',
+  warning: '#FBBF24',
+  warningSoft: 'rgba(245, 158, 11, 0.2)',
+  error: '#F87171',
+  errorSoft: 'rgba(220, 38, 38, 0.2)',
+  info: '#60A5FA',
+  infoSoft: 'rgba(96, 165, 250, 0.2)',
+  overlay: 'rgba(2, 6, 23, 0.72)',
+  tabBarBackground: '#111A2E',
+  tabBarBorder: '#1E293B',
+  weekendTint: 'rgba(148, 163, 184, 0.08)',
+  gazetted: '#60A5FA',
+  publicHoliday: '#22C55E',
+  restrictedHoliday: '#FBBF24',
+  bankHoliday: '#93C5FD',
+  festival: '#A78BFA',
+  personalEvent: '#2DD4BF',
+};
