@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [172ddb2] - 2026-12-24 22:38:37 IST
+
+- **Progression**: `3e8b28d` --> `d1e3e90` --> `172ddb2`
+- **Old Commit Hash**: `3e8b28d` (changelog commit: `d1e3e90`)
+- **New Commit Hash**: `172ddb2`
+- **Timestamp (IST)**: `2026-12-24 22:38:37 IST`
+- **Commit Message**: `docs(phase-2): design system architecture, ERD, and scalable folder structure`
+
+### Progression Summary
+Designed all 8 Calendo architecture layers in Source-Code/docs/ARCHITECTURE.md.
+Created relational database ERDs and table/sync specs in Source-Code/docs/DATABASE_ERD.md.
+Scaffolded the 13-module folder structure and updated Source-Code/DEVELOPMENT_PROGRESS.md for Phase 2.
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-24__22-15-55.log (0 bytes, empty).
+No keystrokes were recorded in the keylog for this session.
+
+---
+
 ## [3e8b28d] - 2026-12-24 22:27:32 IST
 
 - **Progression**: `0bc95d4` --> `3e8b28d`
