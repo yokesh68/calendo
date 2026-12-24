@@ -5,7 +5,7 @@
 - **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
 - **Languages**: English (`en`) and Tamil (`ta`)
 - **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
-- **Current Phase**: **Phase 3 — Design System and Brand Identity** (Completed)
+- **Current Phase**: **Phase 4 — Splash Screen and Onboarding** (Completed)
 
 ---
 
@@ -99,9 +99,9 @@ Studied functional patterns across five reference products while keeping Calendo
 
 - [x] **Phase 1**: Project Audit & Product Research
 - [x] **Phase 2**: Complete System Architecture, Documentation, Database ERD & Scalable Folder Structure
-- [x] **Phase 3**: Design System, Brand Identity, Expo TypeScript Setup, Light/Dark Themes & Reusable Component Library *(Current Phase)*
-- [ ] **Phase 4**: Bilingual Localization (`en` / `ta`) & Tamil Date/Cultural Formatting Engine
-- [ ] **Phase 5**: Typed Navigation Shell, Bottom Tabs, Modals & Global State Foundation
+- [x] **Phase 3**: Design System, Brand Identity, Expo TypeScript Setup, Light/Dark Themes & Reusable Component Library
+- [x] **Phase 4**: Splash Screen, Original Logo & App Icons, Welcome Screen & 3-Step Persistent Onboarding *(Current Phase)*
+- [ ] **Phase 5**: Typed Navigation Shell, Localization (`en` / `ta`) & Core App Foundations
 - [ ] **Phase 6**: Offline Persistence Layer (`expo-sqlite` Schema, Migrations & Repository Pattern)
 - [ ] **Phase 7**: Supabase PostgreSQL Schema, RLS Policies & Official Holiday Seed Scripts
 - [ ] **Phase 8**: Authentication, Offline Guest Mode & User Profile / Region / Weekend Policy Settings
@@ -173,3 +173,26 @@ Studied functional patterns across five reference products while keeping Calendo
   - `npm test` (`jest --watchAll=false`) — 2 test suites passed, 9/9 tests passed (`tests/unit/theme.test.ts`, `tests/integration/DesignSystemComponents.test.tsx`).
 - **Errors remaining**: None.
 - **Next phase requirements (Phase 4)**: Implement bilingual English (`en`) and Tamil (`ta`) localization (`i18next` + `react-i18next` + `expo-localization`), Tamil solar calendar/date formatting utilities, and runtime language persistence.
+
+---
+
+## 10. Phase 4 Report Summary
+
+- **Work completed**: Created original CALENDO application icons and splash assets (`icon.png`, `adaptive-icon.png`, `splash-icon.png`, `favicon.png`) wired into `app.json` with `expo-splash-screen`, built the in-app `<CalendoLogo />` and animated `<CalendoSplash />` screens, implemented the Welcome screen and 3-screen Onboarding flow (*1. Discover Government Holidays*, *2. Organize Your Important Days*, *3. Plan Ahead with Smart Reminders*) with Skip, Next, Previous, and Get Started controls, added local AsyncStorage onboarding persistence (`onboardingStorage.ts` + `OnboardingContext`), wired Expo Router entry/welcome/onboarding/home routes, and verified with TypeScript and Jest tests.
+- **Files created or modified**:
+  - Created `Source-Code/assets/images/icon.png`, `adaptive-icon.png`, `splash-icon.png`, `favicon.png`
+  - Created `Source-Code/components/ui/CalendoLogo.tsx`, `Source-Code/components/splash/CalendoSplash.tsx`
+  - Created `Source-Code/constants/onboarding.ts`
+  - Created `Source-Code/services/storage/onboardingStorage.ts`
+  - Created `Source-Code/contexts/OnboardingContext.tsx`, `Source-Code/hooks/useOnboarding.ts`
+  - Created `Source-Code/features/onboarding/WelcomeScreen.tsx`, `Source-Code/features/onboarding/OnboardingFlow.tsx`
+  - Created `Source-Code/app/_layout.tsx`, `app/index.tsx`, `app/welcome.tsx`, `app/onboarding.tsx`, `app/(tabs)/_layout.tsx`, `app/(tabs)/index.tsx`
+  - Created `Source-Code/tests/unit/onboardingStorage.test.ts`, `Source-Code/tests/integration/SplashAndOnboarding.test.tsx`
+  - Updated `Source-Code/app.json`, `Source-Code/components/index.ts`, `Source-Code/package.json`, `Source-Code/package-lock.json`, `Source-Code/DEVELOPMENT_PROGRESS.md`
+- **Dependencies added**: `expo-splash-screen`, `@react-native-async-storage/async-storage`.
+- **Features implemented**: Branded splash screen & native splash config, original CALENDO logo & adaptive launcher icons, Welcome screen, 3-step onboarding walkthrough with Skip/Previous/Next/Get Started, local onboarding persistence, and replay onboarding flow.
+- **Tests performed**:
+  - `npm run typecheck` (`tsc --noEmit`) — passed with 0 errors.
+  - `npm test` (`jest --watchAll=false`) — 4 test suites passed, 15/15 tests passed (`theme.test.ts`, `onboardingStorage.test.ts`, `SplashAndOnboarding.test.tsx`, `DesignSystemComponents.test.tsx`).
+- **Errors remaining**: None.
+- **Next phase requirements (Phase 5)**: Implement bilingual English (`en`) and Tamil (`ta`) localization (`i18next`, `react-i18next`, `expo-localization`), Tamil solar calendar formatting helpers, and full 5-tab navigation shell.

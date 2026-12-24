@@ -7,6 +7,8 @@ export * from './ui/Chip';
 export * from './ui/StateViews';
 export * from './ui/AppModal';
 export * from './ui/BottomSheet';
+export * from './ui/CalendoLogo';
+export * from './splash/CalendoSplash';
 export * from './calendar/CalendarHeader';
 export * from './calendar/DayCell';
 export * from './calendar/MonthGrid';
