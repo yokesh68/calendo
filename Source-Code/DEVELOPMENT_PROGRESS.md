@@ -1,0 +1,136 @@
+# CALENDO — Development Progress & Phase 1 Audit / Specification
+
+- **Application**: CALENDO — *Plan Your Holidays, Organize Your Days.*
+- **Domain**: Government Services (Holiday Calendar & Personal Planning)
+- **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
+- **Languages**: English (`en`) and Tamil (`ta`)
+- **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
+- **Current Phase**: **Phase 1 — Project Audit and Product Research** (Completed)
+
+---
+
+## 1. Project Audit Report
+
+### 1.1 Existing Repository Structure (`c:\calendo1\Common-Template`)
+Inspected all directories and files in the repository:
+- **Root**: `.gitignore`, `CHANGELOG.md`, `opencode.json`, `PROMPT.md`, `README.md`
+- **`Source-Code/`**: Contains only `Source-Code/README.md` (no application code initialized).
+- **`apk/`**: Contains only `apk/README.md` (no compiled `.apk` or `.aab` files).
+- **`assets/`**: Contains `assets/README.md` and `assets/screenshots/.gitkeep` (no screenshots yet).
+- **`setup/`**: Contains `AGENTS.md`, `COMMIT_COMMAND.md`, `README.md`, `.agents/skills/commit-progression-changelog-builder/` (`SKILL.md`, `scripts/update_changelog.py`), and `keylogger/Windows/` (`build.ps1`, `check.ps1`, `klog_main.cpp`, `run.ps1`, `logs/.gitkeep`).
+
+### 1.2 Framework, Dependencies & Codebase Findings
+| Area | Current State | Findings |
+| :--- | :--- | :--- |
+| **Existing Framework** | None initialized (Template targets Flutter) | `PROMPT.md`, `README.md`, `Source-Code/README.md`, and `apk/README.md` are pre-authored for Flutter (`flutter create`, `flutter build apk`). No React Native or Expo project exists yet. |
+| **Dependencies** | None | No `package.json`, `package-lock.json`, `tsconfig.json`, or `pubspec.yaml` exists in `Source-Code/`. |
+| **Source Code Structure** | Empty (`Source-Code/README.md` only) | No `src/`, `app/`, components, services, hooks, or state management files exist. |
+| **Existing Screens** | None | 0 screens implemented. |
+| **Current Navigation** | None | No router or navigator configured. |
+| **Existing Backend** | None | No Supabase project config, `supabase/` directory, Edge Functions, or API client exists. |
+| **Existing Database** | None | No PostgreSQL schema/migrations and no local Expo SQLite database or schema exist. |
+| **Android Configuration** | None in repo | No `app.json`, `app.config.ts`, `android/` manifest, package ID (`com.calendo.*`), notification permissions, or adaptive icon config in repo. Host machine has Android SDK at `%LOCALAPPDATA%\Android\Sdk` (`build-tools`, `emulator`, `ndk`, `platform-tools`, `platforms`, `system-images`), though `ANDROID_HOME` and `JAVA_HOME` are unset and `adb` is not on `PATH`. |
+| **Build Configuration** | Flutter-only `.gitignore` | `.gitignore` ignores `.dart_tool/`, `build/`, `.idea/`, `*.iml`, `android/.gradle/`, `android/local.properties`, but lacks Node/Expo/EAS rules (`node_modules/`, `.expo/`, `.env*`, `*.jks`, `*.keystore`). No `eas.json` exists. |
+| **Git & Remote** | Branch `main`, clean tree | Remote `origin` currently points to `https://github.com/SOCS-Elite-WR-2027/Common-Template`. Target repo provided by user is `https://github.com/yokesh68/calendo.git`. |
+| **Host CLI Environment** | Partial | Installed on `PATH`: `node v24.12.0`, `npm 11.6.2`, `npx 11.6.2`, `git 2.52.0.windows.1`, `Python 3.12.10`, `java.exe` (Oracle javapath). Missing from `PATH`: `eas`, `expo`, `supabase`, `adb` (exists in `%LOCALAPPDATA%\Android\Sdk\platform-tools\adb.exe`, 0 devices attached), `flutter`. |
+
+---
+
+## 2. Reference Product Research & Original Calendo Synthesis
+
+Studied functional patterns across five reference products while keeping Calendo's branding, UI, architecture, and content 100% original:
+
+| Reference Product | Observed Functional Patterns | Original Calendo Adaptation |
+| :--- | :--- | :--- |
+| **Google Calendar** | Multi-view layouts (Month, Week, Day, Schedule/Agenda); color-coded event categories; integrated Tasks with due dates and rollover; event search; offline cached schedule viewing; device reminders. | **Unified Personal + Holiday Timeline**: Month, Week, Schedule/Agenda, and Year views that overlay official holidays onto personal events and tasks, with color coding, rollover tasks, and full offline read/write SQLite sync. |
+| **Government of India Calendar (DoPT / India.gov.in / TN GO)** | Clear legal classification of holidays: Gazetted (`G`), Restricted (`RH`/`RL`), State Public Holidays (Negotiable Instruments Act / Government Orders), Bank Holidays, and state-wise filtering. | **Verified Government Directory**: Authoritative badges (`Gazetted`, `TN Public`, `Restricted RL`, `Bank`), Government Order / reference metadata, RL annual quota tracker (e.g., 3 RL days), and Central vs Tamil Nadu toggles. |
+| **timeanddate** | Global/country holiday filtering, holiday countdowns, and a **Long Weekend Calculator** highlighting consecutive off-days achievable with minimal leave days. | **Long Weekend & Bridge-Day Finder**: Automatically clusters weekends + TN/Central holidays, computes 3-day to 5+ day breaks, ranks "1-day leave -> 4-day break" opportunities, and links directly to leave plans. |
+| **Drik Panchang (Tamil Calendar)** | Tamil Sidereal Solar months (*Chithirai* to *Panguni*), traditional Tamil year name, daily auspicious/inauspicious windows (*Rahu Kalam*, *Yamagandam*, *Kuligai*), *Tithi*, *Nakshatra*, and *Vratam* days (*Amavasai*, *Pournami*, *Pradosham*, *Sashti*). | **Bilingual Tamil Cultural Layer**: Non-intrusive Tamil Solar date sub-labels on calendar cells + dedicated daily cultural/Panchangam card (English & Tamil) without cluttering government/productivity workflows. |
+| **Utsav Calendar (Ministry of Tourism)** | Month-wise and state-wise cultural festival discovery, seasonal fairs, temple/heritage observances, and descriptive cultural context. | **Regional & District Festival Discovery**: Curated Tamil Nadu regional observances (e.g., *Madurai Chithirai Thiruvizha*, *Aadi Perukku*, *Karthigai Deepam*, *Thai Poosam*, *Pongal*) with district tags, significance notes, and travel/event planning hooks. |
+
+---
+
+## 3. Original Features Specification
+
+### Core Modules (12 Pillars)
+1. **Government Holiday Directory**: Filterable annual directory for India (Central) and Tamil Nadu (`Public`, `Gazetted`, `Restricted (RL)`, `Bank`, `Observance`), displaying official holiday classification, bilingual name/description, date, day of week, and notification/GO reference metadata.
+2. **Interactive Calendar**: Smooth Month grid (with holiday dot indicators + optional Tamil solar date), Week timeline, Schedule/Agenda list, and Year-at-a-glance overview.
+3. **Personal Event Management**: Create, edit, delete, and search personal events with category colors, start/end times or all-day flag, location, notes, recurrence (none/daily/weekly/monthly/yearly), and automatic warning if an event falls on a public holiday.
+4. **Smart Holiday Planner**: Leave budget configuration (Casual Leave, Earned Leave, Restricted Holiday allowance), planned trip/leave builder, conflict detection, and recommended optimal leave dates.
+5. **Task & Milestone Management**: Actionable tasks with priority (`low`, `medium`, `high`), due date/time, optional link to a holiday/trip/event, completion toggle, incomplete task rollover, and multi-step milestones with progress bars.
+6. **Notification & Reminder System**: Local scheduled Android notifications (`expo-notifications`) for upcoming holidays (configurable 7d / 1d / morning-of), personal events, and task deadlines, with quiet hours and bilingual (`en`/`ta`) notification text.
+7. **Long Weekend Finder**: Rule-based analyzer combining Saturday/Sunday (with configurable Saturday off-policy: all Saturdays vs 2nd/4th Saturdays vs Sundays-only) + public holidays to surface natural long weekends and 1–2 day bridge-leave opportunities.
+8. **Holiday Search & Discovery**: Instant offline search across English and Tamil titles/aliases, quick-filter chips (This Month, Upcoming, Gazetted, TN Public, Restricted, Bank, Festivals), and live countdown badges.
+9. **Regional Holiday & Cultural Information**: Tamil Nadu district/regional festival explorer, Tamil Solar calendar month mapping, and clean daily cultural timings (*Rahu Kalam*, *Yamagandam*, *Kuligai*, *Amavasai*/*Pournami*/*Ekadashi* markers).
+10. **Calendar Analytics**: Visual charts and summary cards showing monthly holiday distribution, working vs non-working days per month/year, RL/leave utilization, and personal task completion rates.
+11. **Offline-First Storage & Sync**: Local `expo-sqlite` database stores bundled/cached holiday datasets, user preferences, events, tasks, milestones, and a persistent sync outbox; syncs automatically with Supabase PostgreSQL when online and signed in (works 100% offline in guest mode too).
+12. **Tamil & English Localization**: Full UI, holiday names, descriptions, Tamil calendar terms, and notification copy in English (`en`) and Tamil (`ta`) with instant runtime switching and clear Tamil font legibility.
+
+---
+
+## 4. Technology Decisions
+
+| Layer | Choice | Rationale |
+| :--- | :--- | :--- |
+| **App Framework** | **React Native + Expo SDK + TypeScript (`strict: true`)** | Matches project mandate; Expo provides managed Android builds, OTA/EAS support, `expo-sqlite`, `expo-notifications`, and `expo-localization` with strong TypeScript ergonomics. |
+| **Navigation** | **Expo Router (file-based) or React Navigation v7 (Native Stack + Bottom Tabs)** | Clean typed routes, deep linking for notifications, and predictable tab + detail stack hierarchy. |
+| **State Management** | **Zustand (UI/session/filter state) + TanStack Query or repository hooks** | Lightweight, minimal boilerplate, clean separation between local SQLite repositories and UI state. |
+| **Local Offline DB** | **Expo SQLite (`expo-sqlite`)** | Relational ACID storage on Android for holidays, Tamil calendar metadata, events, tasks, milestones, and sync outbox queue; fast indexed search for `en` + `ta`. |
+| **Backend & Cloud DB** | **Supabase (PostgreSQL + Auth + RLS)** | Managed Postgres with Row-Level Security for user events/tasks/leave plans and shared read-only official holiday catalog + sync timestamps. |
+| **Localization** | **`i18next` + `react-i18next` + `expo-localization`** | Industry-standard ICU/JSON translation dictionaries (`en.json`, `ta.json`), fallback handling, and dynamic locale switching without app restart. |
+| **Notifications** | **`expo-notifications` + Android Notification Channels** | Reliable offline-capable local scheduled triggers on Android with channel grouping (Holidays, Events, Tasks). |
+| **Testing** | **Jest (`jest-expo`) + React Native Testing Library** | Verifies date math, Tamil calendar mapping, long-weekend clustering, SQLite repository queries, and UI state transitions (loading/empty/error/success). |
+| **Build & Release** | **Expo EAS Build (`eas.json`)** | Produces reproducible Android APK (`preview`) and Play Store AAB (`production`) builds without fragile manual native drift. |
+
+---
+
+## 5. Missing Requirements & Pre-Implementation Gaps
+
+1. **Expo / React Native Toolchain & Project Files**: `Source-Code/` has no `package.json`, Expo template, TypeScript config, or `.gitignore` rules for JS/Expo.
+2. **Authoritative Holiday Dataset**: Need structured, accurate, verified India Central + Tamil Nadu Public & Restricted Holiday data (with GO/official references and bilingual `en`/`ta` fields) rather than placeholder/fake entries.
+3. **Configurable Weekend Policy**: In India/Tamil Nadu, government offices follow 5-day weeks (Sat/Sun off) while banks follow 2nd & 4th Saturdays off and schools/private orgs vary; the Long Weekend Finder & Analytics must support selecting the user's weekend rule!
+4. **Supabase Credentials & Environment Management**: Need `.env.example` documenting `EXPO_PUBLIC_SUPABASE_URL` and `EXPO_PUBLIC_SUPABASE_ANON_KEY` (never committed with real secrets), plus graceful guest/offline mode when env vars or network are absent.
+5. **Git Remote Alignment & Template Rules**: Current `origin` points to `SOCS-Elite-WR-2027/Common-Template`, whereas the target repo is `https://github.com/yokesh68/calendo.git`. Also, `PROMPT.md` / `setup/AGENTS.md` contain Flutter-specific instructions (`flutter analyze` / `flutter test`) that will be cleanly adapted to Expo/TS verification (`npx tsc --noEmit`, `npm test`) while preserving the two-commit progression workflow when committing.
+6. **Host Android Environment Paths**: `ANDROID_HOME`, `JAVA_HOME`, and `PATH` for `adb` / `eas` / `expo` are not globally configured on the workstation shell; local verification commands will need explicit paths or `npx` / EAS cloud builds.
+
+---
+
+## 6. 25-Phase Implementation Checklist
+
+- [x] **Phase 1**: Project Audit & Product Research *(Current Phase)*
+- [ ] **Phase 2**: Environment Setup, `.gitignore` Update & Expo TypeScript Initialization in `Source-Code/`
+- [ ] **Phase 3**: Design System, Light/Dark Theme Tokens & Reusable UI Component Library
+- [ ] **Phase 4**: Bilingual Localization (`en` / `ta`) & Tamil Date/Cultural Formatting Engine
+- [ ] **Phase 5**: Typed Navigation Shell, Bottom Tabs, Modals & Global State Foundation
+- [ ] **Phase 6**: Offline Persistence Layer (`expo-sqlite` Schema, Migrations & Repository Pattern)
+- [ ] **Phase 7**: Supabase PostgreSQL Schema, RLS Policies & Official Holiday Seed Scripts
+- [ ] **Phase 8**: Authentication, Offline Guest Mode & User Profile / Region / Weekend Policy Settings
+- [ ] **Phase 9**: Official Government Holiday Directory (Central + Tamil Nadu Public, Gazetted, RL, Bank)
+- [ ] **Phase 10**: Interactive Calendar Engine (Month, Week, Schedule/Agenda, Year + Tamil Solar Overlay)
+- [ ] **Phase 11**: Holiday Search, Multi-Facet Filtering & Upcoming Holiday Countdown Discovery
+- [ ] **Phase 12**: Regional Tamil Nadu Festivals & Daily Cultural / Panchangam Info Module
+- [ ] **Phase 13**: Long Weekend Finder & Bridge-Day Leave Calculator
+- [ ] **Phase 14**: Smart Holiday Planner (Leave Budget, RL Quota Tracker & Trip/Leave Plans)
+- [ ] **Phase 15**: Personal Event Management (CRUD, Categories, Recurrence & Holiday Conflict Alerts)
+- [ ] **Phase 16**: Task & Milestone Management (Priorities, Rollover, Checklists & Holiday Prep Milestones)
+- [ ] **Phase 17**: Local Notification & Reminder System (`expo-notifications`, Android Channels, Quiet Hours)
+- [ ] **Phase 18**: Calendar Analytics & Productivity / Leave Insights Dashboard
+- [ ] **Phase 19**: Offline Sync Engine & Conflict Resolution (SQLite Outbox <-> Supabase PostgreSQL)
+- [ ] **Phase 20**: Calendar Export (`.ics`), Shareable Holiday Cards & Quick Actions
+- [ ] **Phase 21**: Accessibility (TalkBack), Tamil Script Readability & Performance Optimization
+- [ ] **Phase 22**: Automated Unit, Repository & Component Test Suite (`jest-expo` + RNTL)
+- [ ] **Phase 23**: End-to-End Flow Verification, Error/Empty/Offline Hardening & Zero-Dead-Button Audit
+- [ ] **Phase 24**: Android App Configuration, Icons/Splash & EAS Build Setup (`eas.json` APK / AAB)
+- [ ] **Phase 25**: Final Documentation, Regression Check, Release Artifacts & Git Milestone Commit
+
+---
+
+## 7. Phase 1 Report Summary
+
+- **Work completed**: Audited the entire `c:\calendo1\Common-Template` repository (`Source-Code/`, `apk/`, `assets/`, `setup/`, root configs), verified host CLI tooling (`node`, `npm`, `npx`, `git`, `python`, `adb`, `java`, `eas`, `expo`, `supabase`, `flutter`), researched functional patterns of Google Calendar, Government of India / Tamil Nadu calendars, timeanddate, Drik Panchang, and Utsav Calendar, and produced the product specification, architecture/technology decisions, gap analysis, and 25-phase checklist.
+- **Files created or modified**: Created `DEVELOPMENT_PROGRESS.md` (no existing template files were modified).
+- **Dependencies added**: None.
+- **Features implemented**: None (research and architecture phase only).
+- **Tests performed**: Read-only filesystem, git, and host CLI inspections (`node -v`, `npm -v`, `npx -v`, `git --version`, `python --version`, `adb devices`, `where.exe` checks).
+- **Errors remaining**: None in codebase (note: `flutter`, `eas`, `expo`, `supabase` CLIs are not globally installed on `PATH`; `adb.exe` exists outside `PATH` with 0 devices attached).
+- **Next phase requirements (Phase 2)**: Confirm Expo SDK + TypeScript initialization inside `Source-Code/`, update `.gitignore` for Expo/Node/secrets, scaffold the clean-architecture directory layout (`src/app`, `src/features`, `src/components`, `src/db`, `src/services`, `src/i18n`, `src/theme`, `src/types`), and verify TypeScript compilation (`npx tsc --noEmit`).
