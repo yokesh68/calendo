@@ -1,5 +1,6 @@
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ScrollView, View } from 'react-native';
+import { useLocalSearchParams } from 'expo-router';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
 import {
@@ -74,10 +75,19 @@ function buildMonthGridDays(year: number, month: number, selectedIso: string): C
 export default function CalendarTabScreen() {
   const { theme } = useTheme();
   const { profile } = useAuth();
+  const { date: paramDate } = useLocalSearchParams<{ date?: string }>();
   const now = new Date();
   const [cursor, setCursor] = useState({ year: now.getFullYear(), month: now.getMonth() });
   const [selectedIso, setSelectedIso] = useState(now.toISOString().slice(0, 10));
   const [viewMode, setViewMode] = useState<CalendarViewMode>('month');
+
+  useEffect(() => {
+    if (typeof paramDate === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(paramDate)) {
+      const [yStr, mStr] = paramDate.split('-');
+      setCursor({ year: Number(yStr), month: Number(mStr) - 1 });
+      setSelectedIso(paramDate);
+    }
+  }, [paramDate]);
 
   const days = useMemo(
     () => buildMonthGridDays(cursor.year, cursor.month, selectedIso),

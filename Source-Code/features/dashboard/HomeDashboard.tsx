@@ -28,12 +28,13 @@ import type { TaskPriority } from '../../types/calendar';
 
 export interface HomeDashboardProps {
   onNavigateTab: (route: '/(tabs)/holidays' | '/(tabs)/calendar' | '/(tabs)/plans' | '/(tabs)/profile') => void;
+  onOpenHoliday?: (holidayId: string) => void;
   referenceDate?: Date;
 }
 
 const PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
 
-export function HomeDashboard({ onNavigateTab, referenceDate }: HomeDashboardProps) {
+export function HomeDashboard({ onNavigateTab, onOpenHoliday, referenceDate }: HomeDashboardProps) {
   const { theme, isDark, toggleTheme } = useTheme();
   const { colors, radius, spacing } = theme;
   const {
@@ -197,7 +198,11 @@ export function HomeDashboard({ onNavigateTab, referenceDate }: HomeDashboardPro
                   ? colors.gazetted
                   : colors.publicHoliday
               }
-              onPress={() => onNavigateTab('/(tabs)/holidays')}
+              onPress={() =>
+                onOpenHoliday
+                  ? onOpenHoliday(snapshot.nextUpcomingHoliday!.holiday.id)
+                  : onNavigateTab('/(tabs)/holidays')
+              }
               style={{ gap: spacing.sm }}
             >
               <View style={styles.spaceBetween}>
@@ -514,7 +519,9 @@ export function HomeDashboard({ onNavigateTab, referenceDate }: HomeDashboardPro
               <Card
                 key={holiday.id}
                 variant="outlined"
-                onPress={() => onNavigateTab('/(tabs)/holidays')}
+                onPress={() =>
+                  onOpenHoliday ? onOpenHoliday(holiday.id) : onNavigateTab('/(tabs)/holidays')
+                }
                 style={{ gap: spacing.xxs }}
               >
                 <View style={styles.spaceBetween}>

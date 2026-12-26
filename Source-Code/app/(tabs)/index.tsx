@@ -11,7 +11,10 @@ export default function HomeTabScreen() {
 
   return (
     <SafeAreaView style={{ flex: 1, backgroundColor: theme.colors.background }}>
-      <HomeDashboard onNavigateTab={(route) => router.push(route)} />
+      <HomeDashboard
+        onNavigateTab={(route) => router.push(route)}
+        onOpenHoliday={(id) => router.push({ pathname: '/holiday/[id]', params: { id } })}
+      />
     </SafeAreaView>
   );
 }

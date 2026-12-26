@@ -103,7 +103,11 @@ function verificationBadgeProps(status: VerificationStatus): {
   }
 }
 
-export function HolidaysDirectory() {
+export interface HolidaysDirectoryProps {
+  onOpenHoliday?: (holiday: HolidayRecord) => void;
+}
+
+export function HolidaysDirectory({ onOpenHoliday }: HolidaysDirectoryProps = {}) {
   const { theme } = useTheme();
   const { colors, spacing } = theme;
   const { db, isReady, error: dbError, retry: retryDb } = useDatabase();
@@ -232,7 +236,13 @@ export function HolidaysDirectory() {
                   ? colors.festival
                   : colors.publicHoliday
         }
-        onPress={() => setSelectedHoliday(item)}
+        onPress={() => {
+          if (onOpenHoliday) {
+            onOpenHoliday(item);
+          } else {
+            setSelectedHoliday(item);
+          }
+        }}
         style={{ gap: spacing.xs }}
       >
         <View style={styles.spaceBetween}>
