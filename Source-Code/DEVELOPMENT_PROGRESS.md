@@ -5,7 +5,7 @@
 - **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
 - **Languages**: English (`en`) and Tamil (`ta`)
 - **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
-- **Current Phase**: **Phase 5 — Navigation, User Profile and Authentication** (Completed)
+- **Current Phase**: **Phase 6 — Home Dashboard & Offline SQLite Foundation** (Completed)
 
 ---
 
@@ -101,9 +101,9 @@ Studied functional patterns across five reference products while keeping Calendo
 - [x] **Phase 2**: Complete System Architecture, Documentation, Database ERD & Scalable Folder Structure
 - [x] **Phase 3**: Design System, Brand Identity, Expo TypeScript Setup, Light/Dark Themes & Reusable Component Library
 - [x] **Phase 4**: Splash Screen, Original Logo & App Icons, Welcome Screen & 3-Step Persistent Onboarding
-- [x] **Phase 5**: Expo Router 5-Tab Navigation, Guest Mode, Optional Auth, Session Management & Profile *(Current Phase)*
-- [ ] **Phase 6**: Offline Persistence Layer (`expo-sqlite` Schema, Migrations & Repository Pattern)
-- [ ] **Phase 7**: Supabase PostgreSQL Schema, RLS Policies & Official Holiday Seed Scripts
+- [x] **Phase 5**: Expo Router 5-Tab Navigation, Guest Mode, Optional Auth, Session Management & Profile
+- [x] **Phase 6**: Home Dashboard (Live SQLite Stats, Official 2026–2027 Holidays, Events, Tasks, Monthly Overview & Recommendations) *(Current Phase)*
+- [ ] **Phase 7**: Interactive Calendar Engine & Bilingual Localization (`en` / `ta`)
 - [ ] **Phase 8**: Authentication, Offline Guest Mode & User Profile / Region / Weekend Policy Settings
 - [ ] **Phase 9**: Official Government Holiday Directory (Central + Tamil Nadu Public, Gazetted, RL, Bank)
 - [ ] **Phase 10**: Interactive Calendar Engine (Month, Week, Schedule/Agenda, Year + Tamil Solar Overlay)
@@ -218,3 +218,25 @@ Studied functional patterns across five reference products while keeping Calendo
   - `npm test` (`jest --watchAll=false`) — 6 test suites passed, 21/21 tests passed (`theme.test.ts`, `onboardingStorage.test.ts`, `authAndProfile.test.ts`, `SplashAndOnboarding.test.tsx`, `DesignSystemComponents.test.tsx`, `NavigationAndProfile.test.tsx`).
 - **Errors remaining**: None (cloud auth returns a clear configuration notice when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` are not set in `.env`, while Guest Mode and local profile settings work fully offline).
 - **Next phase requirements (Phase 6)**: Implement the `expo-sqlite` offline database engine, schema migrations, and typed repositories for holidays, events, tasks, milestones, leave plans, and sync outbox.
+
+---
+
+## 12. Phase 6 Report Summary
+
+- **Work completed**: Installed `expo-sqlite`, created the offline SQLite schema & migration (`001_initial_schema.ts`), seeded verified official Tamil Nadu (G.O.(Ms.) No. 708 for 2026 and G.O.(Ms.) No. 613 for 2027) and Central Government Gazetted holidays (`holidaysSeed.ts`), implemented typed repositories (`holidayRepository.ts`, `eventRepository.ts`, `taskRepository.ts`), built the live dashboard aggregation & personalization engine (`dashboardService.ts`, `DatabaseContext.tsx`, `useDashboardData.ts`), and developed the complete `HomeDashboard` UI with greeting, current date, selected state/district, next upcoming holiday countdown, upcoming holiday list, 4 real-data KPI cards, Quick Actions (`+ Add Event`, `+ Add Task`, `Holidays`, `Calendar`), Task Progress checklist with live toggle, Monthly Overview, Today's & Upcoming Events, and dynamic Personalization Recommendations.
+- **Files created or modified**:
+  - Created `Source-Code/types/calendar.ts`
+  - Created `Source-Code/database/migrations/001_initial_schema.ts`, `database/seeds/holidaysSeed.ts`, `database/sqliteClient.ts`
+  - Created `Source-Code/database/repositories/holidayRepository.ts`, `eventRepository.ts`, `taskRepository.ts`
+  - Created `Source-Code/services/dashboard/dashboardService.ts`
+  - Created `Source-Code/contexts/DatabaseContext.tsx`, `hooks/useDatabase.ts`, `hooks/useDashboardData.ts`
+  - Created `Source-Code/features/dashboard/HomeDashboard.tsx`
+  - Created `Source-Code/tests/unit/dashboardEngine.test.ts`, `tests/integration/HomeDashboard.test.tsx`
+  - Updated `Source-Code/types/index.ts`, `app/_layout.tsx`, `app/(tabs)/index.tsx`, `package.json`, `package-lock.json`, `DEVELOPMENT_PROGRESS.md`
+- **Dependencies added**: `expo-sqlite`.
+- **Features implemented**: Complete real-data Home Dashboard backed by Expo SQLite (`calendo.db`), verified 2026–2027 Tamil Nadu & Central Government holiday seed, live Quick-Add Event & Quick-Add Task BottomSheets, live task completion progress tracking, dynamic monthly working/off-day calculations, and data-driven personalization recommendations.
+- **Tests performed**:
+  - `npm run typecheck` (`tsc --noEmit`) — passed with 0 errors.
+  - `npm test` (`jest --watchAll=false`) — 8 test suites passed, 24/24 tests passed (`dashboardEngine.test.ts`, `HomeDashboard.test.tsx`, plus all Phase 3–5 suites).
+- **Errors remaining**: None.
+- **Next phase requirements (Phase 7)**: Expand the Interactive Calendar views (Month, Week, Agenda, Year + Tamil Solar overlay), Holiday Directory filtering/search, or Supabase PostgreSQL schema & sync layer according to the next phase prompt.

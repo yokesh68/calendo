@@ -5,6 +5,7 @@ import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
 import { AuthProvider } from '../contexts/AuthContext';
+import { DatabaseProvider } from '../contexts/DatabaseContext';
 import { OnboardingProvider } from '../contexts/OnboardingContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
 import { useAuth } from '../hooks/useAuth';
@@ -36,11 +37,13 @@ export default function RootLayout() {
   return (
     <SafeAreaProvider>
       <ThemeProvider>
-        <OnboardingProvider>
-          <AuthProvider>
-            <RootNavigator />
-          </AuthProvider>
-        </OnboardingProvider>
+        <DatabaseProvider>
+          <OnboardingProvider>
+            <AuthProvider>
+              <RootNavigator />
+            </AuthProvider>
+          </OnboardingProvider>
+        </DatabaseProvider>
       </ThemeProvider>
     </SafeAreaProvider>
   );
