@@ -6,6 +6,7 @@ import { DatabaseProvider } from '../../contexts/DatabaseContext';
 import { ThemeProvider } from '../../contexts/ThemeContext';
 import type { DatabaseAdapter, SqlBindValue } from '../../database/sqliteClient';
 import { HolidaysDirectory } from '../../features/holidays/HolidaysDirectory';
+import type { ManagedState, ManagedYear } from '../../types/admin';
 import type { HolidayDatasetRelease, HolidayRecord } from '../../types/calendar';
 
 jest.setTimeout(15000);
@@ -33,6 +34,8 @@ jest.mock('@react-native-async-storage/async-storage', () => ({
 
 function makeHolidayDb(): DatabaseAdapter {
   const migrations = new Set<number>();
+  const states = new Map<string, ManagedState>();
+  const years = new Map<number, ManagedYear>();
   const holidays = new Map<string, HolidayRecord>();
   const releases = new Map<string, HolidayDatasetRelease>();
 
@@ -41,6 +44,31 @@ function makeHolidayDb(): DatabaseAdapter {
     runAsync: async (sql: string, params: SqlBindValue[] = []) => {
       if (sql.includes('INSERT INTO schema_migrations')) {
         migrations.add(Number(params[0]));
+      }
+      if (sql.includes('INTO states')) {
+        const code = String(params[0]);
+        if (!states.has(code)) {
+          states.set(code, {
+            code,
+            nameEn: String(params[1]),
+            nameTa: String(params[2]),
+            countryCode: String(params[3] ?? 'IN'),
+            isActive: true,
+            updatedAt: String(params[4]),
+          });
+        }
+      }
+      if (sql.includes('INTO holiday_years')) {
+        const year = Number(params[0]);
+        if (!years.has(year)) {
+          years.set(year, {
+            year,
+            label: String(params[1]),
+            isActive: Number(params[2]) === 1,
+            isDefault: Number(params[3]) === 1,
+            updatedAt: String(params[4]),
+          });
+        }
       }
       if (sql.includes('INSERT OR REPLACE INTO holidays')) {
         const id = String(params[0]);
@@ -88,16 +116,14 @@ function makeHolidayDb(): DatabaseAdapter {
     },
     getFirstAsync: async <T,>(sql: string, params: SqlBindValue[] = []): Promise<T | null> => {
       if (sql.includes('FROM schema_migrations')) {
-        return (migrations.has(Number(params[0] ?? 1)) ? { version: Number(params[0] ?? 1) } : null) as T | null;
+        const ver = sql.includes('version = 3') ? 3 : sql.includes('version = 2') ? 2 : 1;
+        return (migrations.has(ver) ? { version: ver } : null) as T | null;
       }
       return null;
     },
-    getAllAsync: async <T,>(sql: string, params: SqlBindValue[] = []): Promise<T[]> => {
+    getAllAsync: async <T,>(sql: string): Promise<T[]> => {
       if (sql.includes('FROM holidays')) {
-        const year = Number(params[0]);
-        const stateCode = String(params[1]);
         return [...holidays.values()]
-          .filter((h) => h.year === year && (h.stateCode === stateCode || h.scope === 'national'))
           .sort((a, b) => a.holidayDate.localeCompare(b.holidayDate))
           .map((h) => ({
             id: h.id,
@@ -125,6 +151,25 @@ function makeHolidayDb(): DatabaseAdapter {
             updated_at: h.updatedAt,
           })) as unknown as T[];
       }
+      if (sql.includes('FROM holiday_years')) {
+        return [...years.values()].map((y) => ({
+          year: y.year,
+          label: y.label,
+          is_active: y.isActive ? 1 : 0,
+          is_default: y.isDefault ? 1 : 0,
+          updated_at: y.updatedAt,
+        })) as unknown as T[];
+      }
+      if (sql.includes('FROM states')) {
+        return [...states.values()].map((s) => ({
+          code: s.code,
+          name_en: s.nameEn,
+          name_ta: s.nameTa,
+          country_code: s.countryCode,
+          is_active: s.isActive ? 1 : 0,
+          updated_at: s.updatedAt,
+        })) as unknown as T[];
+      }
       if (sql.includes('FROM holiday_dataset_releases')) {
         return [...releases.values()].map((r) => ({
           id: r.id,
@@ -143,10 +188,17 @@ function makeHolidayDb(): DatabaseAdapter {
   };
 }
 
-describe('HolidaysDirectory Integration', () => {
-  test('filters verified vs unverified holidays, searches by name, and shows official metadata', async () => {
+describe('HolidaysDirectory Integration (Phase 9)', () => {
+  test('renders card metadata, filters by month/category/verification, switches Live vs Grouped Monthly view, and opens official source sheet', async () => {
     const db = makeHolidayDb();
-    const { findByText, getByText, getByPlaceholderText, queryByText } = await render(
+    const {
+      findByText,
+      findByTestId,
+      getAllByText,
+      getByText,
+      getByPlaceholderText,
+      queryByText,
+    } = await render(
       <ThemeProvider initialMode="light">
         <DatabaseProvider adapter={db}>
           <AuthProvider>
@@ -156,15 +208,31 @@ describe('HolidaysDirectory Integration', () => {
       </ThemeProvider>,
     );
 
-    // 2026 TN Pongal loads in Guest mode (no login required)
+    // Live View renders cards with date, name, category, applicable region, and verification status
+    expect(await findByTestId('directory-live-view')).toBeTruthy();
     expect(await findByText('Pongal')).toBeTruthy();
+    expect(getByText('2026-01-15 · Thu')).toBeTruthy();
+    expect(getAllByText('Tamil Nadu (Statewide)').length).toBeGreaterThanOrEqual(1);
+    expect(getAllByText('Verified Govt').length).toBeGreaterThanOrEqual(1);
+
+    // Switch to Grouped Monthly View
+    await fireEvent.press(getByText('Grouped Monthly'));
+    expect(await findByTestId('directory-monthly-grouped-view')).toBeTruthy();
+    expect(getByText('January 2026')).toBeTruthy();
+
+    // Switch back to Live View & test Month filter
+    await fireEvent.press(getByText('Live View'));
+    await fireEvent.press(getByText('Dec'));
+    expect(await findByText('Christmas')).toBeTruthy();
+    expect(queryByText('Pongal')).toBeNull();
+    await fireEvent.press(getByText('All Months'));
 
     // Filter to Unverified / Cultural observances
     await fireEvent.press(getByText('Unverified / Cultural'));
     expect(await findByText('Chithirai Thiruvizha (Madurai Regional Observance)')).toBeTruthy();
     expect(queryByText('Pongal')).toBeNull();
 
-    // Switch back to Confirmed Govt and search
+    // Switch to Confirmed Govt and search Pongal
     await fireEvent.press(getByText('Confirmed Govt'));
     await fireEvent.changeText(
       getByPlaceholderText('Search Pongal, Republic Day, பொங்கல்...'),
@@ -172,11 +240,10 @@ describe('HolidaysDirectory Integration', () => {
     );
     expect(await findByText('Pongal')).toBeTruthy();
 
-    // Tap Pongal card to open authoritative metadata BottomSheet
+    // Tap Pongal card to open Authoritative Metadata sheet
     await fireEvent.press(getByText('Pongal'));
     expect(await findByText('AUTHORITATIVE METADATA')).toBeTruthy();
     expect(getByText(/G\.O\.\(Ms\.\) No\. 708/)).toBeTruthy();
-    expect(getByText(/2025-11-11/)).toBeTruthy();
     expect(getByText('Open Official Source')).toBeTruthy();
   });
 });

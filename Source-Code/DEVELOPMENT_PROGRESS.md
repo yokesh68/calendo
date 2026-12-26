@@ -5,7 +5,7 @@
 - **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
 - **Languages**: English (`en`) and Tamil (`ta`)
 - **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
-- **Current Phase**: **Phase 8 — Holiday Data Management and Administration** (Completed)
+- **Current Phase**: **Phase 9 — Holiday Directory** (Completed)
 
 ---
 
@@ -104,10 +104,8 @@ Studied functional patterns across five reference products while keeping Calendo
 - [x] **Phase 5**: Expo Router 5-Tab Navigation, Guest Mode, Optional Auth, Session Management & Profile
 - [x] **Phase 6**: Home Dashboard (Live SQLite Stats, Official 2026–2027 Holidays, Events, Tasks, Monthly Overview & Recommendations)
 - [x] **Phase 7**: Holiday Data Model, Authoritative GoI/TN Notification Sources, Verification Status & Annual Dataset Updates
-- [x] **Phase 8**: Holiday Data Management, Protected Admin Workflow, CRUD, Imports, Duplicate Detection & Audit History *(Current Phase)*
-- [ ] **Phase 9**: Interactive Calendar Engine & Bilingual Localization (`en` / `ta`)
-- [ ] **Phase 8**: Authentication, Offline Guest Mode & User Profile / Region / Weekend Policy Settings
-- [ ] **Phase 9**: Official Government Holiday Directory (Central + Tamil Nadu Public, Gazetted, RL, Bank)
+- [x] **Phase 8**: Holiday Data Management, Protected Admin Workflow, CRUD, Imports, Duplicate Detection & Audit History
+- [x] **Phase 9**: Complete Government Holiday Directory (Filters, Search, Sorting, Live & Grouped Monthly Views, Verification Badges) *(Current Phase)*
 - [ ] **Phase 10**: Interactive Calendar Engine (Month, Week, Schedule/Agenda, Year + Tamil Solar Overlay)
 - [ ] **Phase 11**: Holiday Search, Multi-Facet Filtering & Upcoming Holiday Countdown Discovery
 - [ ] **Phase 12**: Regional Tamil Nadu Festivals & Daily Cultural / Panchangam Info Module
@@ -284,3 +282,20 @@ Studied functional patterns across five reference products while keeping Calendo
   - `npm test` (`jest --watchAll=false`) — 12 test suites passed, 34/34 tests passed (`holidayAdminService.test.ts`, `HolidayAdminConsole.test.tsx`, plus all Phase 3–7 suites).
 - **Errors remaining**: None.
 - **Next phase requirements (Phase 9)**: Proceed with the next feature phase (Interactive Calendar views / Bilingual Tamil & English localization / Long Weekend Finder as directed).
+
+---
+
+## 15. Phase 9 Report Summary
+
+- **Work completed**: Built the complete Government Holiday Directory (`holidayDirectoryService.ts` + upgraded `HolidaysDirectory.tsx` + repository queries `listAllCatalogHolidays` and `listAvailableStates`) supporting National, State, Public, Regional, Restricted, Optional, and Bank holidays with instant bilingual search, Year filter, State filter, Month filter, Category filter, Sorting (`date_asc`, `date_desc`, `name_asc`, `category`), Live View and Grouped Monthly View toggle, full holiday cards displaying Date + Weekday, Name (`en` & `ta`), Category, Applicable Region, and Data Verification Status, plus official provenance detail sheet and annual release viewer.
+- **Files created or modified**:
+  - Created `Source-Code/services/holidays/holidayDirectoryService.ts`
+  - Created `Source-Code/tests/unit/holidayDirectoryService.test.ts`
+  - Updated `Source-Code/database/repositories/holidayRepository.ts`, `features/holidays/HolidaysDirectory.tsx`, `tests/integration/HolidaysDirectory.test.tsx`, `DEVELOPMENT_PROGRESS.md`
+- **Dependencies added**: None.
+- **Features implemented**: Complete multi-facet holiday directory with search, month/year/state/category filters, 4-mode sorting, Live View vs Grouped Monthly View, region labels, and verification badges.
+- **Tests performed**:
+  - `npm run typecheck` (`tsc --noEmit`) — passed with 0 errors.
+  - `npm test` (`jest --watchAll=false`) — 13 test suites passed, 38/38 tests passed (`holidayDirectoryService.test.ts`, `HolidaysDirectory.test.tsx`, plus all Phase 3–8 suites).
+- **Errors remaining**: None.
+- **Next phase requirements (Phase 10)**: Implement the Interactive Calendar Engine (Month, Week, Agenda, Year + Tamil solar overlay) or next requested phase.

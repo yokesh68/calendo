@@ -147,6 +147,35 @@ export async function getHolidaysByMonth(
   return rows.map(mapHolidayRow);
 }
 
+export async function listAllCatalogHolidays(
+  db: DatabaseAdapter,
+): Promise<HolidayRecord[]> {
+  const rows = await db.getAllAsync<HolidayRow>(
+    'SELECT * FROM holidays ORDER BY holiday_date ASC',
+  );
+  return rows.map(mapHolidayRow);
+}
+
+export async function listAvailableStates(
+  db: DatabaseAdapter,
+): Promise<IndianStateInfo[]> {
+  const rows = await db.getAllAsync<StateRow>(
+    'SELECT code, name_en, name_ta, country_code FROM states WHERE is_active = 1 ORDER BY code ASC',
+  );
+  if (rows.length === 0) {
+    return [
+      { code: 'TN', nameEn: 'Tamil Nadu', nameTa: 'தமிழ்நாடு', countryCode: 'IN' },
+      { code: 'IN', nameEn: 'India (Central)', nameTa: 'இந்தியா', countryCode: 'IN' },
+    ];
+  }
+  return rows.map((r) => ({
+    code: r.code,
+    nameEn: r.name_en,
+    nameTa: r.name_ta,
+    countryCode: r.country_code ?? 'IN',
+  }));
+}
+
 export interface HolidayQueryFilter {
   year: number;
   stateCode: string;
