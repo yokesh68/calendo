@@ -5,7 +5,7 @@
 - **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
 - **Languages**: English (`en`) and Tamil (`ta`)
 - **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
-- **Current Phase**: **Phase 4 — Splash Screen and Onboarding** (Completed)
+- **Current Phase**: **Phase 5 — Navigation, User Profile and Authentication** (Completed)
 
 ---
 
@@ -100,8 +100,8 @@ Studied functional patterns across five reference products while keeping Calendo
 - [x] **Phase 1**: Project Audit & Product Research
 - [x] **Phase 2**: Complete System Architecture, Documentation, Database ERD & Scalable Folder Structure
 - [x] **Phase 3**: Design System, Brand Identity, Expo TypeScript Setup, Light/Dark Themes & Reusable Component Library
-- [x] **Phase 4**: Splash Screen, Original Logo & App Icons, Welcome Screen & 3-Step Persistent Onboarding *(Current Phase)*
-- [ ] **Phase 5**: Typed Navigation Shell, Localization (`en` / `ta`) & Core App Foundations
+- [x] **Phase 4**: Splash Screen, Original Logo & App Icons, Welcome Screen & 3-Step Persistent Onboarding
+- [x] **Phase 5**: Expo Router 5-Tab Navigation, Guest Mode, Optional Auth, Session Management & Profile *(Current Phase)*
 - [ ] **Phase 6**: Offline Persistence Layer (`expo-sqlite` Schema, Migrations & Repository Pattern)
 - [ ] **Phase 7**: Supabase PostgreSQL Schema, RLS Policies & Official Holiday Seed Scripts
 - [ ] **Phase 8**: Authentication, Offline Guest Mode & User Profile / Region / Weekend Policy Settings
@@ -196,3 +196,25 @@ Studied functional patterns across five reference products while keeping Calendo
   - `npm test` (`jest --watchAll=false`) — 4 test suites passed, 15/15 tests passed (`theme.test.ts`, `onboardingStorage.test.ts`, `SplashAndOnboarding.test.tsx`, `DesignSystemComponents.test.tsx`).
 - **Errors remaining**: None.
 - **Next phase requirements (Phase 5)**: Implement bilingual English (`en`) and Tamil (`ta`) localization (`i18next`, `react-i18next`, `expo-localization`), Tamil solar calendar formatting helpers, and full 5-tab navigation shell.
+
+---
+
+## 11. Phase 5 Report Summary
+
+- **Work completed**: Implemented Expo Router 5-tab bottom navigation (**Home**, **Calendar**, **Holidays**, **My Plans**, **Profile**), added Guest Mode default entry (holiday browsing never requires login), built optional Supabase Auth (`signInWithPassword`, `signUp`, `resetPasswordForEmail`, `signOut`, `getSession`, `onAuthStateChange`) backed by `expo-secure-store`, implemented local profile persistence (`displayName`, `district`, `weekendPolicy`, `CL/EL/RL` quotas, optional `syncEnabled`), built Login / Register / Forgot Password screens and Profile screen with logout confirmation, and verified all unit & integration tests.
+- **Files created or modified**:
+  - Created `Source-Code/types/auth.ts`, `Source-Code/utils/validators.ts`
+  - Created `Source-Code/services/supabase/client.ts`, `Source-Code/services/storage/profileStorage.ts`, `Source-Code/services/auth/authService.ts`
+  - Created `Source-Code/contexts/AuthContext.tsx`, `Source-Code/hooks/useAuth.ts`
+  - Created `Source-Code/features/auth/AuthFormShell.tsx`, `Source-Code/features/profile/ProfileScreenContent.tsx`
+  - Created `Source-Code/app/(tabs)/calendar.tsx`, `holidays.tsx`, `plans.tsx`, `profile.tsx`
+  - Created `Source-Code/app/auth/login.tsx`, `register.tsx`, `forgot-password.tsx`
+  - Created `Source-Code/tests/unit/authAndProfile.test.ts`, `Source-Code/tests/integration/NavigationAndProfile.test.tsx`
+  - Updated `Source-Code/types/index.ts`, `Source-Code/app/_layout.tsx`, `Source-Code/app/index.tsx`, `Source-Code/app/(tabs)/_layout.tsx`, `Source-Code/app/(tabs)/index.tsx`, `Source-Code/package.json`, `Source-Code/package-lock.json`, `Source-Code/DEVELOPMENT_PROGRESS.md`
+- **Dependencies added**: `@supabase/supabase-js`, `expo-secure-store`.
+- **Features implemented**: 5-tab Expo Router navigation (`Home`, `Calendar`, `Holidays`, `My Plans`, `Profile`), Guest Mode (unauthenticated holiday browsing), optional registration/login/forgot-password/logout, SecureStore session management, editable local profile preferences, and optional account synchronization toggle.
+- **Tests performed**:
+  - `npm run typecheck` (`tsc --noEmit`) — passed with 0 errors.
+  - `npm test` (`jest --watchAll=false`) — 6 test suites passed, 21/21 tests passed (`theme.test.ts`, `onboardingStorage.test.ts`, `authAndProfile.test.ts`, `SplashAndOnboarding.test.tsx`, `DesignSystemComponents.test.tsx`, `NavigationAndProfile.test.tsx`).
+- **Errors remaining**: None (cloud auth returns a clear configuration notice when `EXPO_PUBLIC_SUPABASE_URL` / `EXPO_PUBLIC_SUPABASE_ANON_KEY` are not set in `.env`, while Guest Mode and local profile settings work fully offline).
+- **Next phase requirements (Phase 6)**: Implement the `expo-sqlite` offline database engine, schema migrations, and typed repositories for holidays, events, tasks, milestones, leave plans, and sync outbox.

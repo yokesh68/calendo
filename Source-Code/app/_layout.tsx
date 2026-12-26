@@ -4,8 +4,10 @@ import * as SplashScreen from 'expo-splash-screen';
 import { StatusBar } from 'expo-status-bar';
 import { SafeAreaProvider } from 'react-native-safe-area-context';
 
+import { AuthProvider } from '../contexts/AuthContext';
 import { OnboardingProvider } from '../contexts/OnboardingContext';
 import { ThemeProvider } from '../contexts/ThemeContext';
+import { useAuth } from '../hooks/useAuth';
 import { useOnboarding } from '../hooks/useOnboarding';
 import { useTheme } from '../hooks/useTheme';
 
@@ -13,13 +15,14 @@ void SplashScreen.preventAutoHideAsync().catch(() => undefined);
 
 function RootNavigator() {
   const { isDark } = useTheme();
-  const { isHydrated } = useOnboarding();
+  const { isHydrated: onboardingReady } = useOnboarding();
+  const { isHydrated: authReady } = useAuth();
 
   useEffect(() => {
-    if (isHydrated) {
+    if (onboardingReady && authReady) {
       void SplashScreen.hideAsync().catch(() => undefined);
     }
-  }, [isHydrated]);
+  }, [onboardingReady, authReady]);
 
   return (
     <>
@@ -34,7 +37,9 @@ export default function RootLayout() {
     <SafeAreaProvider>
       <ThemeProvider>
         <OnboardingProvider>
-          <RootNavigator />
+          <AuthProvider>
+            <RootNavigator />
+          </AuthProvider>
         </OnboardingProvider>
       </ThemeProvider>
     </SafeAreaProvider>
