@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [f49b1c3] - 2026-12-26 11:50:26 IST
+
+- **Progression**: `5fc0eec` --> `162f9b2` --> `f49b1c3`
+- **Old Commit Hash**: `5fc0eec` (changelog commit: `162f9b2`)
+- **New Commit Hash**: `f49b1c3`
+- **Timestamp (IST)**: `2026-12-26 11:50:26 IST`
+- **Commit Message**: `feat(phase-7): add authoritative holiday provenance model, annual updates, and directory`
+
+### Progression Summary
+Upgraded HolidayRecord with source org, official notification URL, publication date, verification status, and dataset versioning.
+Added strict date/provenance guards (holidayAsserts.ts), SQLite migration 002, Supabase Postgres schema, and annual dataset update service.
+Built SQLite-backed HolidaysDirectory UI distinguishing verified, provisional, and unverified holidays (29/29 tests passing).
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-26__11-00-00.log.
+Log records typing the Phase 7 authoritative source, date-safety, verification distinction, annual update requirements, and commit command.
+
+---
+
 ## [5fc0eec] - 2026-12-26 10:48:33 IST
 
 - **Progression**: `56260fd` --> `92ee49d` --> `5fc0eec`
