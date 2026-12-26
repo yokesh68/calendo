@@ -27,6 +27,7 @@ import {
   updatePersonalEvent,
 } from '../../database/repositories/eventRepository';
 import { getHolidaysByYear } from '../../database/repositories/holidayRepository';
+import { listPlanBundlesForYear } from '../../database/repositories/plannerRepository';
 import {
   createTask,
   listTasksForUser,
@@ -43,7 +44,14 @@ import {
   groupItemsByDate,
 } from '../../services/calendar/calendarEngineService';
 import { formatCategoryDisplay } from '../../services/holidays/holidayDirectoryService';
-import type { HolidayRecord, PersonalEventRecord, TaskPriority, TaskRecord } from '../../types/calendar';
+import { buildPlanCalendarDayMap } from '../../services/planner/smartPlannerService';
+import type {
+  HolidayRecord,
+  PersonalEventRecord,
+  SmartHolidayPlanBundle,
+  TaskPriority,
+  TaskRecord,
+} from '../../types/calendar';
 import {
   addDaysCivil,
   formatCivilDisplayDate,
@@ -94,6 +102,7 @@ export function InteractiveCalendar({
   const [holidays, setHolidays] = useState<HolidayRecord[]>([]);
   const [events, setEvents] = useState<PersonalEventRecord[]>([]);
   const [tasks, setTasks] = useState<TaskRecord[]>([]);
+  const [planBundles, setPlanBundles] = useState<SmartHolidayPlanBundle[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
@@ -120,14 +129,16 @@ export function InteractiveCalendar({
     setLoading(true);
     setError(null);
     try {
-      const [hRows, eRows, tRows] = await Promise.all([
+      const [hRows, eRows, tRows, pRows] = await Promise.all([
         getHolidaysByYear(db, cursor.year, profile.stateCode),
         listEventsForYear(db, profile.id, cursor.year),
         listTasksForUser(db, profile.id),
+        listPlanBundlesForYear(db, profile.id, cursor.year),
       ]);
       setHolidays(hRows);
       setEvents(eRows);
       setTasks(tRows);
+      setPlanBundles(pRows);
     } catch (err) {
       setError(err instanceof Error ? err.message : 'Unable to load calendar data.');
     } finally {
@@ -146,6 +157,8 @@ export function InteractiveCalendar({
     }
   }, [db, isReady, dbError, loadCalendarData]);
 
+  const planDayMap = useMemo(() => buildPlanCalendarDayMap(planBundles), [planBundles]);
+
   const monthDays = useMemo(
     () =>
       buildMonthGridMatrix({
@@ -156,9 +169,10 @@ export function InteractiveCalendar({
         holidays,
         events,
         tasks,
+        planDayMap,
         colors,
       }),
-    [cursor.year, cursor.month, todayIso, selectedIso, holidays, events, tasks, colors],
+    [cursor.year, cursor.month, todayIso, selectedIso, holidays, events, tasks, planDayMap, colors],
   );
 
   const weekDays = useMemo(
@@ -169,9 +183,10 @@ export function InteractiveCalendar({
         holidays,
         events,
         tasks,
+        planDayMap,
         colors,
       }),
-    [selectedIso, todayIso, holidays, events, tasks, colors],
+    [selectedIso, todayIso, holidays, events, tasks, planDayMap, colors],
   );
 
   const yearMonths = useMemo(
@@ -193,6 +208,7 @@ export function InteractiveCalendar({
   const selectedHolidays = holidaysByDate.get(selectedIso) ?? [];
   const selectedEvents = eventsByDate.get(selectedIso) ?? [];
   const selectedTasks = tasksByDate.get(selectedIso) ?? [];
+  const selectedPlanEntry = planDayMap.get(selectedIso);
 
   const handleSelectDate = (isoDate: string) => {
     setSelectedIso(isoDate);
@@ -534,9 +550,31 @@ export function InteractiveCalendar({
                 </Card>
               ))}
 
+              {selectedPlanEntry?.activePlans.map((bundle) => (
+                <Card
+                  key={bundle.plan.id}
+                  variant="accent"
+                  accentColor={bundle.plan.colorHex}
+                  style={{ gap: spacing.xxs }}
+                >
+                  <View style={styles.spaceBetween}>
+                    <AppText variant="bodyStrong">{bundle.plan.title}</AppText>
+                    <Badge
+                      label={`Plan · ${bundle.completion.percent}%`}
+                      tone={bundle.completion.percent === 100 ? 'success' : 'primary'}
+                    />
+                  </View>
+                  <AppText variant="caption" color="textSecondary">
+                    {bundle.plan.startDate} → {bundle.plan.endDate} · Priority:{' '}
+                    {bundle.plan.priority.toUpperCase()}
+                  </AppText>
+                </Card>
+              ))}
+
               {selectedHolidays.length === 0 &&
               selectedEvents.length === 0 &&
-              selectedTasks.length === 0 ? (
+              selectedTasks.length === 0 &&
+              (selectedPlanEntry?.activePlans.length ?? 0) === 0 ? (
                 <EmptyState
                   title="Nothing Scheduled"
                   description={`No holidays, events, or tasks on ${selectedIso}. Tap + Event or + Task to plan this day.`}

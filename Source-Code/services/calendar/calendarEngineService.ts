@@ -1,6 +1,7 @@
 import type { CalendarDayData, DayIndicatorKind } from '../../components/calendar/DayCell';
 import type { ColorTokens } from '../../types/theme';
 import type { HolidayRecord, PersonalEventRecord, TaskRecord } from '../../types/calendar';
+import type { PlanCalendarDayEntry } from '../planner/smartPlannerService';
 import {
   addDaysCivil,
   formatIsoDateParts,
@@ -73,6 +74,7 @@ export function buildDayCellData(params: {
   holidaysByDate: Map<string, HolidayRecord[]>;
   eventsByDate: Map<string, PersonalEventRecord[]>;
   tasksByDate: Map<string, TaskRecord[]>;
+  planDayMap?: Map<string, PlanCalendarDayEntry>;
   colors: ColorTokens;
 }): CalendarDayData {
   const {
@@ -84,12 +86,14 @@ export function buildDayCellData(params: {
     holidaysByDate,
     eventsByDate,
     tasksByDate,
+    planDayMap,
     colors,
   } = params;
 
   const dayHolidays = holidaysByDate.get(isoDate) ?? [];
   const dayEvents = eventsByDate.get(isoDate) ?? [];
   const dayTasks = tasksByDate.get(isoDate) ?? [];
+  const dayPlans = planDayMap?.get(isoDate);
   const dow = getWeekdayIndexCivil(isoDate);
 
   const indicators: DayIndicatorKind[] = [
@@ -97,13 +101,17 @@ export function buildDayCellData(params: {
     ...(dayEvents.length > 0 ? (['event'] as DayIndicatorKind[]) : []),
   ];
 
-  // Preserve multi-event colors (personal event custom colors + holiday category colors)
+  // Preserve multi-event colors (personal event custom colors, plan colors, + holiday category colors)
   const dotColors: string[] = [
     ...dayHolidays.map((h) => getHolidayColorForTheme(h, colors)),
     ...dayEvents.map((e) => e.colorHex),
+    ...(dayPlans?.activePlans.map((p) => p.plan.colorHex) ?? []),
   ];
 
-  const pendingTasksCount = dayTasks.filter((t) => !t.isCompleted).length;
+  const planTasksCount = dayPlans?.tasks.length ?? 0;
+  const planPendingTasks =
+    dayPlans?.tasks.filter((entry) => !entry.item.isCompleted).length ?? 0;
+  const pendingTasksCount = dayTasks.filter((t) => !t.isCompleted).length + planPendingTasks;
 
   return {
     isoDate,
@@ -114,7 +122,7 @@ export function buildDayCellData(params: {
     isWeekend: dow === 0 || dow === 6,
     indicators,
     dotColors,
-    taskCount: dayTasks.length,
+    taskCount: dayTasks.length + planTasksCount,
     pendingTaskCount: pendingTasksCount,
   };
 }
@@ -188,9 +196,11 @@ export function buildMonthGridMatrix(params: {
   holidays: HolidayRecord[];
   events: PersonalEventRecord[];
   tasks: TaskRecord[];
+  planDayMap?: Map<string, PlanCalendarDayEntry>;
   colors: ColorTokens;
 }): CalendarDayData[] {
-  const { year, month, todayIso, selectedIso, holidays, events, tasks, colors } = params;
+  const { year, month, todayIso, selectedIso, holidays, events, tasks, planDayMap, colors } =
+    params;
   const { holidaysByDate, eventsByDate, tasksByDate } = groupItemsByDate({
     holidays,
     events,
@@ -219,6 +229,7 @@ export function buildMonthGridMatrix(params: {
         holidaysByDate,
         eventsByDate,
         tasksByDate,
+        planDayMap,
         colors,
       }),
     );
@@ -236,6 +247,7 @@ export function buildMonthGridMatrix(params: {
         holidaysByDate,
         eventsByDate,
         tasksByDate,
+        planDayMap,
         colors,
       }),
     );
@@ -255,6 +267,7 @@ export function buildMonthGridMatrix(params: {
         holidaysByDate,
         eventsByDate,
         tasksByDate,
+        planDayMap,
         colors,
       }),
     );
@@ -273,9 +286,10 @@ export function buildWeekStrip(params: {
   holidays: HolidayRecord[];
   events: PersonalEventRecord[];
   tasks: TaskRecord[];
+  planDayMap?: Map<string, PlanCalendarDayEntry>;
   colors: ColorTokens;
 }): WeekDaySlot[] {
-  const { selectedIso, todayIso, holidays, events, tasks, colors } = params;
+  const { selectedIso, todayIso, holidays, events, tasks, planDayMap, colors } = params;
   const { holidaysByDate, eventsByDate, tasksByDate } = groupItemsByDate({
     holidays,
     events,
@@ -291,6 +305,7 @@ export function buildWeekStrip(params: {
     const dayHolidays = holidaysByDate.get(iso) ?? [];
     const dayEvents = eventsByDate.get(iso) ?? [];
     const dayTasks = tasksByDate.get(iso) ?? [];
+    const dayPlans = planDayMap?.get(iso);
 
     return {
       isoDate: iso,
@@ -305,6 +320,7 @@ export function buildWeekStrip(params: {
       dotColors: [
         ...dayHolidays.map((h) => getHolidayColorForTheme(h, colors)),
         ...dayEvents.map((e) => e.colorHex),
+        ...(dayPlans?.activePlans.map((p) => p.plan.colorHex) ?? []),
       ],
     };
   });

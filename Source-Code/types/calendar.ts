@@ -155,3 +155,116 @@ export interface DashboardSnapshot {
   monthlyOverview: MonthlyOverviewStats;
   recommendations: PersonalizationRecommendation[];
 }
+
+export type PlanTemplateId =
+  | 'pongal'
+  | 'summer_vacation'
+  | 'family_holiday'
+  | 'festival_prep'
+  | 'personal_holiday';
+
+export type PlanStatus = 'planning' | 'active' | 'completed';
+
+export type PlanItemType = 'task' | 'milestone';
+
+export interface SmartHolidayPlanRecord {
+  id: string;
+  userId: string;
+  anchorHolidayId: string | null;
+  templateId: PlanTemplateId | null;
+  title: string;
+  description: string | null;
+  startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
+  priority: TaskPriority;
+  colorHex: string;
+  status: PlanStatus;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface PlanItemRecord {
+  id: string;
+  planId: string;
+  userId: string;
+  itemType: PlanItemType;
+  title: string;
+  notes: string | null;
+  targetDate: string | null; // YYYY-MM-DD
+  priority: TaskPriority;
+  isCompleted: boolean;
+  completedAt: string | null;
+  sortOrder: number;
+  createdAt: string;
+  updatedAt: string;
+  deletedAt: string | null;
+}
+
+export interface PlanReminderRecord {
+  id: string;
+  planId: string;
+  userId: string;
+  label: string;
+  remindDate: string; // YYYY-MM-DD
+  remindTime: string; // HH:mm
+  leadDays: number;
+  isEnabled: boolean;
+  createdAt: string;
+  deletedAt: string | null;
+}
+
+export interface PlanCompletionStats {
+  totalItems: number;
+  completedItems: number;
+  tasksTotal: number;
+  tasksCompleted: number;
+  milestonesTotal: number;
+  milestonesCompleted: number;
+  percent: number;
+}
+
+export interface SmartHolidayPlanBundle {
+  plan: SmartHolidayPlanRecord;
+  items: PlanItemRecord[];
+  tasks: PlanItemRecord[];
+  milestones: PlanItemRecord[];
+  reminders: PlanReminderRecord[];
+  completion: PlanCompletionStats;
+}
+
+export interface PlanTemplateItemPreset {
+  itemType: PlanItemType;
+  title: string;
+  dayOffset: number;
+  priority: TaskPriority;
+}
+
+export interface PlanTemplateDefinition {
+  id: PlanTemplateId;
+  name: string;
+  tagline: string;
+  description: string;
+  suggestedStartDate?: string;
+  durationDays: number;
+  defaultPriority: TaskPriority;
+  colorHex: string;
+  starterItems: PlanTemplateItemPreset[];
+  defaultReminderLeadDays: number;
+  defaultReminderLabel: string;
+}
+
+export interface PlanTimelineNode {
+  id: string;
+  kind: 'plan_start' | 'reminder' | 'milestone' | 'task' | 'plan_end';
+  date: string;
+  title: string;
+  subtitle: string | null;
+  priority?: TaskPriority;
+  isCompleted?: boolean;
+  itemId?: string;
+  planId: string;
+  planTitle: string;
+  colorHex: string;
+}
+

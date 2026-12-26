@@ -7,6 +7,7 @@ import { MIGRATION_002_SQL } from './migrations/002_holiday_sources_and_releases
 import { MIGRATION_003_SQL } from './migrations/003_holiday_admin_and_audit';
 import { MIGRATION_004_SQL } from './migrations/004_holiday_bookmarks_and_plans';
 import { MIGRATION_005_SQL } from './migrations/005_personal_events_full_fields';
+import { MIGRATION_006_SQL } from './migrations/006_smart_holiday_planner';
 import { SEED_HOLIDAYS, SEED_STATES } from './seeds/holidaysSeed';
 import {
   INITIAL_DATASET_RELEASES,
@@ -160,6 +161,17 @@ export async function runMigrationsAndSeed(db: DatabaseAdapter): Promise<void> {
     await db.execAsync(MIGRATION_005_SQL);
     await db.runAsync('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)', [
       5,
+      new Date().toISOString(),
+    ]);
+  }
+
+  const m6 = await db.getFirstAsync<{ version: number }>(
+    'SELECT version FROM schema_migrations WHERE version = 6',
+  );
+  if (!m6) {
+    await db.execAsync(MIGRATION_006_SQL);
+    await db.runAsync('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)', [
+      6,
       new Date().toISOString(),
     ]);
   }
