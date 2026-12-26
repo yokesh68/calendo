@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [56260fd] - 2026-12-26 10:12:33 IST
+
+- **Progression**: `3db88d9` --> `a35e7d6` --> `56260fd`
+- **Old Commit Hash**: `3db88d9` (changelog commit: `a35e7d6`)
+- **New Commit Hash**: `56260fd`
+- **Timestamp (IST)**: `2026-12-26 10:12:33 IST`
+- **Commit Message**: `feat(phase-5): add 5-tab navigation, guest mode, optional auth, and profile`
+
+### Progression Summary
+Implemented 5-tab Expo Router navigation (Home, Calendar, Holidays, My Plans, Profile) with open Guest Mode holiday browsing.
+Added SecureStore-backed Supabase Auth service (optional login, register, forgot password, logout) and AuthContext session management.
+Built editable Profile preferences, optional account synchronization toggle, and unit/integration tests (21/21 passing).
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-26__10-08-56.log (records typing commit) and 2026-12-26__09-42-42.log.
+Logs capture the Phase 5 prompt for 5-tab navigation, guest mode, optional auth, profile, and sync requirements in VS Code.
+
+---
+
 ## [3db88d9] - 2026-12-24 23:30:19 IST
 
 - **Progression**: `7dc9035` --> `81ceb45` --> `3db88d9`
