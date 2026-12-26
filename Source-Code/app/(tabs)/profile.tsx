@@ -14,6 +14,7 @@ export default function ProfileTabScreen() {
       <ProfileScreenContent
         onOpenLogin={() => router.push('/auth/login')}
         onOpenRegister={() => router.push('/auth/register')}
+        onOpenAdmin={() => router.push('/admin/holidays')}
         onReplayOnboarding={async () => {
           router.replace('/welcome');
         }}

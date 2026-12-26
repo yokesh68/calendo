@@ -4,8 +4,13 @@ import { assertValidHolidayRecord } from '../asserts/holidayAsserts';
 import type { HolidayRecord } from '../types/calendar';
 import { INITIAL_SCHEMA_SQL } from './migrations/001_initial_schema';
 import { MIGRATION_002_SQL } from './migrations/002_holiday_sources_and_releases';
+import { MIGRATION_003_SQL } from './migrations/003_holiday_admin_and_audit';
 import { SEED_HOLIDAYS, SEED_STATES } from './seeds/holidaysSeed';
-import { INITIAL_DATASET_RELEASES } from './seeds/officialSources';
+import {
+  INITIAL_DATASET_RELEASES,
+  SEED_CATEGORIES,
+  SEED_YEARS,
+} from './seeds/officialSources';
 
 export type SqlBindValue = string | number | null;
 
@@ -124,12 +129,43 @@ export async function runMigrationsAndSeed(db: DatabaseAdapter): Promise<void> {
     ]);
   }
 
+  const m3 = await db.getFirstAsync<{ version: number }>(
+    'SELECT version FROM schema_migrations WHERE version = 3',
+  );
+  if (!m3) {
+    await db.execAsync(MIGRATION_003_SQL);
+    await db.runAsync('INSERT INTO schema_migrations (version, applied_at) VALUES (?, ?)', [
+      3,
+      new Date().toISOString(),
+    ]);
+  }
+
+  const now = new Date().toISOString();
+
   // Idempotent seed for states
   for (const state of SEED_STATES) {
     await db.runAsync(
       `INSERT OR IGNORE INTO states (code, name_en, name_ta, country_code, is_active, updated_at)
        VALUES (?, ?, ?, ?, 1, ?)`,
-      [state.code, state.nameEn, state.nameTa, state.countryCode, new Date().toISOString()],
+      [state.code, state.nameEn, state.nameTa, state.countryCode, now],
+    );
+  }
+
+  // Idempotent seed for managed years
+  for (const yr of SEED_YEARS) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO holiday_years (year, label, is_active, is_default, updated_at)
+       VALUES (?, ?, ?, ?, ?)`,
+      [yr.year, yr.label, yr.isActive ? 1 : 0, yr.isDefault ? 1 : 0, now],
+    );
+  }
+
+  // Idempotent seed for managed categories
+  for (const cat of SEED_CATEGORIES) {
+    await db.runAsync(
+      `INSERT OR IGNORE INTO holiday_categories (key, label_en, label_ta, color_hex, is_active, sort_order, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
+      [cat.key, cat.labelEn, cat.labelTa, cat.colorHex, cat.isActive ? 1 : 0, cat.sortOrder, now],
     );
   }
 
@@ -139,7 +175,6 @@ export async function runMigrationsAndSeed(db: DatabaseAdapter): Promise<void> {
   }
 
   // Track annual official dataset releases
-  const now = new Date().toISOString();
   for (const release of INITIAL_DATASET_RELEASES) {
     const count = SEED_HOLIDAYS.filter(
       (h) => h.year === release.year && h.stateCode === release.stateCode,

@@ -20,6 +20,7 @@ import { validateDisplayName } from '../../utils/validators';
 export interface ProfileScreenContentProps {
   onOpenLogin: () => void;
   onOpenRegister: () => void;
+  onOpenAdmin?: () => void;
   onReplayOnboarding: () => Promise<void>;
 }
 
@@ -32,6 +33,7 @@ const WEEKEND_POLICIES: { value: WeekendPolicy; label: string }[] = [
 export function ProfileScreenContent({
   onOpenLogin,
   onOpenRegister,
+  onOpenAdmin,
   onReplayOnboarding,
 }: ProfileScreenContentProps) {
   const { theme, isDark, toggleTheme } = useTheme();
@@ -248,6 +250,14 @@ export function ProfileScreenContent({
 
           <Button title="Save Preferences" variant="primary" fullWidth onPress={() => void handleSaveProfile()} />
         </Card>
+
+        {onOpenAdmin ? (
+          <Button
+            title="Holiday Administration (Authorized Admins)"
+            variant="outline"
+            onPress={onOpenAdmin}
+          />
+        ) : null}
 
         <Button
           title="Replay Onboarding"

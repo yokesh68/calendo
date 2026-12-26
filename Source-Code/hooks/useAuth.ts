@@ -13,6 +13,8 @@ export function useAuth(): AuthContextValue {
       profile: createDefaultGuestProfile(),
       isGuest: true,
       isAuthenticated: false,
+      isAdmin: false,
+      adminActor: { userId: 'guest', email: null, role: 'guest' },
       cloudSyncConfigured: false,
       cloudSyncNotice: null,
       signIn: async () => ({ ok: false, error: 'AuthProvider not mounted' }),

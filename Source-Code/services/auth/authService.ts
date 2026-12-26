@@ -1,3 +1,4 @@
+import type { UserRole } from '../../types/admin';
 import type { AuthActionResult, AuthSessionState } from '../../types/auth';
 import { getSupabaseClient, isSupabaseConfigured } from '../supabase/client';
 import { GUEST_USER_ID } from '../storage/profileStorage';
@@ -5,9 +6,17 @@ import { GUEST_USER_ID } from '../storage/profileStorage';
 const CONFIG_MISSING_MSG =
   'Cloud account sync is not configured yet. Add EXPO_PUBLIC_SUPABASE_URL and EXPO_PUBLIC_SUPABASE_ANON_KEY to .env, or continue in Guest Mode.';
 
+export function resolveUserRole(user: {
+  app_metadata?: Record<string, unknown>;
+} | null | undefined): UserRole {
+  if (!user) return 'guest';
+  return user.app_metadata?.role === 'admin' ? 'admin' : 'user';
+}
+
 export function createGuestSession(): AuthSessionState {
   return {
     mode: 'guest',
+    role: 'guest',
     userId: GUEST_USER_ID,
     email: null,
     expiresAt: null,
@@ -27,6 +36,7 @@ export async function restoreAuthSession(): Promise<AuthSessionState> {
     }
     return {
       mode: 'authenticated',
+      role: resolveUserRole(data.session.user),
       userId: data.session.user.id,
       email: data.session.user.email ?? null,
       expiresAt: data.session.expires_at ?? null,
@@ -60,6 +70,7 @@ export async function signInWithEmail(
     message: 'Signed in successfully. Optional cloud sync is ready.',
     session: {
       mode: 'authenticated',
+      role: resolveUserRole(data.user),
       userId: data.user.id,
       email: data.user.email ?? email.trim(),
       expiresAt: data.session?.expires_at ?? null,
@@ -104,6 +115,7 @@ export async function registerWithEmail(params: {
     session: data.user
       ? {
           mode: 'authenticated',
+          role: resolveUserRole(data.user),
           userId: data.user.id,
           email: data.user.email ?? params.email.trim(),
           expiresAt: data.session?.expires_at ?? null,

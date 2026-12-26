@@ -1,3 +1,5 @@
+import type { UserRole } from './admin';
+
 export type AuthMode = 'guest' | 'authenticated';
 
 export type WeekendPolicy = 'sat_sun' | 'second_fourth_sat_sun' | 'sun_only';
@@ -22,6 +24,7 @@ export interface UserProfile {
 
 export interface AuthSessionState {
   mode: AuthMode;
+  role: UserRole;
   userId: string;
   email: string | null;
   expiresAt: number | null;

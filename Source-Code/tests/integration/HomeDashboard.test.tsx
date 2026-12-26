@@ -257,6 +257,7 @@ describe('HomeDashboard Integration', () => {
           <AuthProvider
             initialSession={{
               mode: 'guest',
+              role: 'guest',
               userId: 'guest',
               email: null,
               expiresAt: null,

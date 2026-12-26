@@ -87,6 +87,7 @@ describe('Profile, Guest Mode & Optional Auth UI', () => {
   test('supports optional Logout flow returning authenticated user to Guest Mode', async () => {
     const authSession: AuthSessionState = {
       mode: 'authenticated',
+      role: 'user',
       userId: 'user-99',
       email: 'ananya@calendo.in',
       expiresAt: null,

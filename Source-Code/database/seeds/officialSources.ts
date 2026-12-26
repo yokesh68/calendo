@@ -1,3 +1,4 @@
+import type { ManagedCategory, ManagedYear } from '../../types/admin';
 import type { HolidayDatasetRelease, IndianStateInfo } from '../../types/calendar';
 
 export const OFFICIAL_SOURCES = {
@@ -41,6 +42,21 @@ export const OFFICIAL_SOURCES = {
 export const SEED_STATES: IndianStateInfo[] = [
   { code: 'TN', nameEn: 'Tamil Nadu', nameTa: 'தமிழ்நாடு', countryCode: 'IN' },
   { code: 'IN', nameEn: 'India (Central)', nameTa: 'இந்தியா (மத்திய அரசு)', countryCode: 'IN' },
+];
+
+export const SEED_YEARS: Omit<ManagedYear, 'updatedAt'>[] = [
+  { year: 2026, label: 'Calendar Year 2026', isActive: true, isDefault: true },
+  { year: 2027, label: 'Calendar Year 2027', isActive: true, isDefault: false },
+];
+
+export const SEED_CATEGORIES: Omit<ManagedCategory, 'updatedAt'>[] = [
+  { key: 'national', labelEn: 'National Holiday', labelTa: 'தேசிய விடுமுறை', colorHex: '#2563EB', isActive: true, sortOrder: 1 },
+  { key: 'state', labelEn: 'State Holiday', labelTa: 'மாநில விடுமுறை', colorHex: '#16A34A', isActive: true, sortOrder: 2 },
+  { key: 'regional', labelEn: 'Regional Holiday', labelTa: 'மாவட்ட / பிராந்திய விடுமுறை', colorHex: '#7C3AED', isActive: true, sortOrder: 3 },
+  { key: 'restricted', labelEn: 'Restricted Holiday (RH)', labelTa: 'வரையறுக்கப்பட்ட விடுமுறை', colorHex: '#F59E0B', isActive: true, sortOrder: 4 },
+  { key: 'optional', labelEn: 'Optional Holiday', labelTa: 'விருப்ப விடுமுறை', colorHex: '#60A5FA', isActive: true, sortOrder: 5 },
+  { key: 'bank', labelEn: 'Bank Holiday', labelTa: 'வங்கி விடுமுறை', colorHex: '#0EA5E9', isActive: true, sortOrder: 6 },
+  { key: 'observance', labelEn: 'Cultural Observance', labelTa: 'பண்பாட்டு நாள்', colorHex: '#64748B', isActive: true, sortOrder: 7 },
 ];
 
 export const INITIAL_DATASET_RELEASES: Omit<HolidayDatasetRelease, 'recordCount' | 'appliedAt'>[] = [

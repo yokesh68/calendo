@@ -4,11 +4,13 @@ import {
   createGuestSession,
   getCloudSyncAvailability,
   registerWithEmail,
+  resolveUserRole,
   restoreAuthSession,
   sendPasswordReset,
   signInWithEmail,
   signOutAccount,
 } from '../services/auth/authService';
+import type { AdminActor } from '../types/admin';
 import {
   createDefaultGuestProfile,
   loadLocalProfile,
@@ -24,6 +26,8 @@ export interface AuthContextValue {
   profile: UserProfile;
   isGuest: boolean;
   isAuthenticated: boolean;
+  isAdmin: boolean;
+  adminActor: AdminActor;
   cloudSyncConfigured: boolean;
   cloudSyncNotice: string | null;
   signIn: (email: string, password: string) => Promise<AuthActionResult>;
@@ -82,6 +86,7 @@ export function AuthProvider({ children, initialSession, initialProfile }: AuthP
       if (nextSession?.user) {
         setSession({
           mode: 'authenticated',
+          role: resolveUserRole(nextSession.user),
           userId: nextSession.user.id,
           email: nextSession.user.email ?? null,
           expiresAt: nextSession.expires_at ?? null,
@@ -192,6 +197,12 @@ export function AuthProvider({ children, initialSession, initialProfile }: AuthP
       profile,
       isGuest: session.mode === 'guest',
       isAuthenticated: session.mode === 'authenticated',
+      isAdmin: session.mode === 'authenticated' && session.role === 'admin',
+      adminActor: {
+        userId: session.userId,
+        email: session.email,
+        role: session.role,
+      },
       cloudSyncConfigured: syncInfo.configured,
       cloudSyncNotice: syncInfo.reason,
       signIn,
