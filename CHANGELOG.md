@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [c746676] - 2026-12-26 12:03:29 IST
+
+- **Progression**: `f49b1c3` --> `0ed9b25` --> `c746676`
+- **Old Commit Hash**: `f49b1c3` (changelog commit: `0ed9b25`)
+- **New Commit Hash**: `c746676`
+- **Timestamp (IST)**: `2026-12-26 12:03:29 IST`
+- **Commit Message**: `feat(phase-8): add protected holiday admin backend, imports, verification, and audit history`
+
+### Progression Summary
+Built protected holiday administration backend and Supabase RLS (is_calendo_admin) restricting official holiday writes to authorized admins.
+Implemented holiday CRUD, duplicate detection, source verification, year/state/category management, JSON/CSV import, and immutable audit logs.
+Added protected HolidayAdminConsole UI (403 gate for non-admins) and verified all 12 test suites (34/34 passing).
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-26__11-00-00.log (665 bytes).
+Log records typing the Phase 8 holiday administration prompt (creation, editing, deletion, year management) in VS Code.
+
+---
+
 ## [f49b1c3] - 2026-12-26 11:50:26 IST
 
 - **Progression**: `5fc0eec` --> `162f9b2` --> `f49b1c3`
