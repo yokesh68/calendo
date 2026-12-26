@@ -15,6 +15,9 @@ export interface CalendarDayData {
   isWeekend?: boolean;
   tamilDayNumber?: number;
   indicators?: DayIndicatorKind[];
+  dotColors?: string[];
+  taskCount?: number;
+  pendingTaskCount?: number;
 }
 
 export interface DayCellProps {
@@ -22,7 +25,10 @@ export interface DayCellProps {
   onSelect?: (isoDate: string) => void;
 }
 
-/** Interactive calendar grid cell supporting today ring, holiday dots, and Tamil sub-date. */
+/**
+ * Interactive calendar grid cell supporting today ring, weekend tint,
+ * multi-event color dots, task indicator badge, and Tamil sub-date.
+ */
 export function DayCell({ day, onSelect }: DayCellProps) {
   const { theme } = useTheme();
   const { colors, radius } = theme;
@@ -36,6 +42,12 @@ export function DayCell({ day, onSelect }: DayCellProps) {
     event: colors.personalEvent,
   };
 
+  const resolvedDots =
+    day.dotColors && day.dotColors.length > 0
+      ? day.dotColors.slice(0, 4)
+      : (day.indicators ?? []).slice(0, 4).map((kind) => indicatorColorMap[kind]);
+
+  const hasTasks = Boolean(day.taskCount && day.taskCount > 0);
   const bgColor = day.isSelected
     ? colors.primary
     : day.isWeekend && day.inCurrentMonth
@@ -59,12 +71,29 @@ export function DayCell({ day, onSelect }: DayCellProps) {
         },
       ]}
     >
-      <AppText
-        variant="calendarNumber"
-        color={day.isSelected ? 'textOnPrimary' : day.isToday ? 'primary' : 'text'}
-      >
-        {day.dayNumber}
-      </AppText>
+      <View style={styles.topRow}>
+        <AppText
+          variant="calendarNumber"
+          color={day.isSelected ? 'textOnPrimary' : day.isToday ? 'primary' : 'text'}
+        >
+          {day.dayNumber}
+        </AppText>
+        {hasTasks ? (
+          <View
+            testID={`task-indicator-${day.isoDate}`}
+            style={[
+              styles.taskMarker,
+              {
+                backgroundColor: day.isSelected
+                  ? colors.textOnPrimary
+                  : day.pendingTaskCount && day.pendingTaskCount > 0
+                    ? colors.warning
+                    : colors.success,
+              },
+            ]}
+          />
+        ) : null}
+      </View>
 
       {day.tamilDayNumber !== undefined ? (
         <AppText
@@ -76,15 +105,15 @@ export function DayCell({ day, onSelect }: DayCellProps) {
         </AppText>
       ) : null}
 
-      {day.indicators && day.indicators.length > 0 ? (
+      {resolvedDots.length > 0 ? (
         <View style={styles.dotRow}>
-          {day.indicators.slice(0, 3).map((kind, idx) => (
+          {resolvedDots.map((dotHex, idx) => (
             <View
-              key={`${day.isoDate}-${kind}-${idx}`}
+              key={`${day.isoDate}-dot-${idx}`}
               style={[
                 styles.dot,
                 {
-                  backgroundColor: day.isSelected ? colors.textOnPrimary : indicatorColorMap[kind],
+                  backgroundColor: day.isSelected ? colors.textOnPrimary : dotHex,
                 },
               ]}
             />
@@ -100,10 +129,21 @@ export function DayCell({ day, onSelect }: DayCellProps) {
 const styles = StyleSheet.create({
   cell: {
     flex: 1,
-    minHeight: 48,
+    minHeight: 50,
     alignItems: 'center',
     justifyContent: 'center',
     paddingVertical: 4,
+  },
+  topRow: {
+    flexDirection: 'row',
+    alignItems: 'flex-start',
+    gap: 2,
+  },
+  taskMarker: {
+    width: 5,
+    height: 5,
+    borderRadius: 2,
+    marginTop: 2,
   },
   tamilSub: {
     fontSize: 10,

@@ -73,6 +73,20 @@ export async function listUpcomingEvents(
   return rows.map(mapEventRow);
 }
 
+export async function listEventsForYear(
+  db: DatabaseAdapter,
+  userId: string,
+  year: number,
+): Promise<PersonalEventRecord[]> {
+  const rows = await db.getAllAsync<EventRow>(
+    `SELECT * FROM personal_events
+     WHERE user_id = ? AND start_date LIKE ? AND deleted_at IS NULL
+     ORDER BY start_date ASC, start_time ASC`,
+    [userId, `${year}-%`],
+  );
+  return rows.map(mapEventRow);
+}
+
 export async function countEventsInMonth(
   db: DatabaseAdapter,
   userId: string,

@@ -5,7 +5,7 @@
 - **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
 - **Languages**: English (`en`) and Tamil (`ta`)
 - **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
-- **Current Phase**: **Phase 10 — Holiday Details** (Completed)
+- **Current Phase**: **Phase 11 — Interactive Calendar Engine** (Completed)
 
 ---
 
@@ -106,9 +106,8 @@ Studied functional patterns across five reference products while keeping Calendo
 - [x] **Phase 7**: Holiday Data Model, Authoritative GoI/TN Notification Sources, Verification Status & Annual Dataset Updates
 - [x] **Phase 8**: Holiday Data Management, Protected Admin Workflow, CRUD, Imports, Duplicate Detection & Audit History
 - [x] **Phase 9**: Complete Government Holiday Directory (Filters, Search, Sorting, Live & Grouped Monthly Views, Verification Badges)
-- [x] **Phase 10**: Holiday Details Screen (Full Provenance, Favorites, Personal Plans, Reminders, Share, View in Calendar, Non-Gov Disclaimer) *(Current Phase)*
-- [ ] **Phase 11**: Interactive Calendar Engine (Month, Week, Schedule/Agenda, Year + Tamil Solar Overlay)
-- [ ] **Phase 11**: Holiday Search, Multi-Facet Filtering & Upcoming Holiday Countdown Discovery
+- [x] **Phase 10**: Holiday Details Screen (Full Provenance, Favorites, Personal Plans, Reminders, Share, View in Calendar, Non-Gov Disclaimer)
+- [x] **Phase 11**: Interactive Calendar Engine (Month, Week, Day, Year Views, Timezone-Safe Civil Date Math, Multi-Color Events, Task Indicators & Detail Preview) *(Current Phase)*
 - [ ] **Phase 12**: Regional Tamil Nadu Festivals & Daily Cultural / Panchangam Info Module
 - [ ] **Phase 13**: Long Weekend Finder & Bridge-Day Leave Calculator
 - [ ] **Phase 14**: Smart Holiday Planner (Leave Budget, RL Quota Tracker & Trip/Leave Plans)
@@ -318,3 +317,20 @@ Studied functional patterns across five reference products while keeping Calendo
   - `npm test` (`jest --watchAll=false`) — 15 test suites passed, 41/41 tests passed (`holidayDetailService.test.ts`, `HolidayDetailView.test.tsx`, plus all Phase 3–9 suites).
 - **Errors remaining**: None.
 - **Next phase requirements (Phase 11)**: Implement the next requested feature phase (Interactive Calendar Engine / Long Weekend Finder / Smart Planner / Bilingual Localization).
+
+---
+
+## 17. Phase 11 Report Summary
+
+- **Work completed**: Built the timezone-safe Interactive Calendar Engine: pure civil-date math (`calendarDateUtils.ts` using UTC noon anchors and local civil `YYYY-MM-DD` formatting to prevent IST/timezone drift), `calendarEngineService.ts` (`buildMonthGridMatrix`, `buildWeekStrip`, `buildYearOverview`), upgraded `DayCell` & `CalendarLegend` with multi-event color dots and task indicator markers, added `getHolidaysByYear` & `listEventsForYear` queries, built `InteractiveCalendar.tsx` supporting **Monthly**, **Weekly**, **Daily**, and **Yearly Overview** views, Month/Week/Day/Year navigation, **Today** button, date selection, multi-color event creation, task creation/toggling, and **Event Detail Preview** BottomSheet with holiday overlap warning, wired into `app/(tabs)/calendar.tsx`, and verified with unit + integration tests.
+- **Files created or modified**:
+  - Created `Source-Code/utils/calendarDateUtils.ts`, `services/calendar/calendarEngineService.ts`, `features/calendar/InteractiveCalendar.tsx`
+  - Created `Source-Code/tests/unit/calendarEngine.test.ts`, `tests/integration/InteractiveCalendar.test.tsx`
+  - Updated `Source-Code/components/calendar/DayCell.tsx`, `components/calendar/CalendarLegend.tsx`, `database/repositories/holidayRepository.ts`, `database/repositories/eventRepository.ts`, `app/(tabs)/calendar.tsx`, `DEVELOPMENT_PROGRESS.md`
+- **Dependencies added**: None.
+- **Features implemented**: Monthly view, Weekly view, Daily view, Yearly overview, month/week/day/year navigation, Today jump button, date selection, holiday indicators, multi-color personal event indicators, task indicators, Event Detail Preview sheet, and timezone-safe date calculations.
+- **Tests performed**:
+  - `npm run typecheck` (`tsc --noEmit`) — passed with 0 errors.
+  - `npm test` (`jest --watchAll=false`) — 17 test suites passed, 45/45 tests passed (`calendarEngine.test.ts`, `InteractiveCalendar.test.tsx`, plus all Phase 3–10 suites).
+- **Errors remaining**: None.
+- **Next phase requirements (Phase 12)**: Proceed with the next requested phase (Regional Festivals / Tamil Calendar & Bilingual Localization / Long Weekend Finder).

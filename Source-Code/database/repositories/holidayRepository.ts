@@ -147,6 +147,20 @@ export async function getHolidaysByMonth(
   return rows.map(mapHolidayRow);
 }
 
+export async function getHolidaysByYear(
+  db: DatabaseAdapter,
+  year: number,
+  stateCode: string,
+): Promise<HolidayRecord[]> {
+  const rows = await db.getAllAsync<HolidayRow>(
+    `SELECT * FROM holidays
+     WHERE year = ? AND (state_code = ? OR scope = 'national')
+     ORDER BY holiday_date ASC`,
+    [year, stateCode],
+  );
+  return rows.map(mapHolidayRow);
+}
+
 export async function listAllCatalogHolidays(
   db: DatabaseAdapter,
 ): Promise<HolidayRecord[]> {
