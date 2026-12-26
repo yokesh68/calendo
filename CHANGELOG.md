@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9f3dc24] - 2026-12-26 12:24:31 IST
+
+- **Progression**: `eeb3681` --> `b8a1aa5` --> `9f3dc24`
+- **Old Commit Hash**: `eeb3681` (changelog commit: `b8a1aa5`)
+- **New Commit Hash**: `9f3dc24`
+- **Timestamp (IST)**: `2026-12-26 12:24:31 IST`
+- **Commit Message**: `feat(phase-10): add Holiday Details page with favorites, plans, reminders, share, and calendar view`
+
+### Progression Summary
+Built HolidayDetailView (/holiday/[id]) displaying name, date, weekday, category, applicable state, description, official source, verification status, last updated date, and non-government disclaimer.
+Added SQLite migration 004 and holidayActionsRepository for Favorites, Create Personal Plan, and Add Reminder, plus Share and View in Calendar actions.
+Wired deep calendar highlighting and holiday detail links from Home and Directory (15/15 suites, 41/41 tests passing).
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-26__12-05-31.log (last updated 12:10:20 IST, covering Phase 9).
+No new keylogger log entries were recorded after 12:10:20 IST for this Phase 10 session.
+
+---
+
 ## [eeb3681] - 2026-12-26 12:13:39 IST
 
 - **Progression**: `c746676` --> `eae9fe5` --> `eeb3681`
