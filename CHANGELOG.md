@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [eeb3681] - 2026-12-26 12:13:39 IST
+
+- **Progression**: `c746676` --> `eae9fe5` --> `eeb3681`
+- **Old Commit Hash**: `c746676` (changelog commit: `eae9fe5`)
+- **New Commit Hash**: `eeb3681`
+- **Timestamp (IST)**: `2026-12-26 12:13:39 IST`
+- **Commit Message**: `feat(phase-9): build complete government holiday directory with multi-filters, sorting, and grouped views`
+
+### Progression Summary
+Built HolidayDirectoryService supporting search, year, state, month, category (national/state/public/regional/restricted/optional/bank), and 4 sort modes.
+Upgraded HolidaysDirectory UI with Live View vs Grouped Monthly View and full cards (date, bilingual name, category, applicable region, verification status).
+Verified all 13 Jest suites (38/38 tests passing) and tsc --noEmit (0 errors).
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-26__12-05-31.log.
+Log records typing the Phase 9 holiday directory requirements (filters, sorting, live/grouped monthly views, card fields, verification status) and commit.
+
+---
+
 ## [c746676] - 2026-12-26 12:03:29 IST
 
 - **Progression**: `f49b1c3` --> `0ed9b25` --> `c746676`
