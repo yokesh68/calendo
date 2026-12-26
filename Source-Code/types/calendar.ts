@@ -1,12 +1,18 @@
 export type HolidayCategory =
+  | 'national'
+  | 'state'
+  | 'regional'
+  | 'restricted'
+  | 'optional'
   | 'public'
   | 'gazetted'
-  | 'restricted'
   | 'bank'
   | 'observance'
   | 'festival';
 
 export type HolidayScope = 'national' | 'state' | 'regional';
+
+export type VerificationStatus = 'verified' | 'provisional' | 'unverified';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
 
@@ -14,24 +20,45 @@ export interface IndianStateInfo {
   code: string;
   nameEn: string;
   nameTa: string;
+  countryCode: string;
 }
 
 export interface HolidayRecord {
   id: string;
-  stateCode: string;
-  holidayDate: string; // YYYY-MM-DD
-  year: number;
   titleEn: string;
   titleTa: string;
-  descriptionEn: string;
-  descriptionTa: string;
+  holidayDate: string; // Strict YYYY-MM-DD
+  year: number;
+  countryCode: string; // e.g. 'IN'
+  stateCode: string; // e.g. 'TN' or 'IN'
+  district?: string | null;
   category: HolidayCategory;
   scope: HolidayScope;
+  descriptionEn: string;
+  descriptionTa: string;
+  officialNotificationUrl: string | null;
+  sourceOrganization: string | null;
+  publicationDate: string | null; // YYYY-MM-DD
+  verificationStatus: VerificationStatus;
   isGazetted: boolean;
   isRestricted: boolean;
+  isOptional: boolean;
   isBankHoliday: boolean;
   goReference: string | null;
-  updatedAt: string;
+  datasetVersion: string;
+  updatedAt: string; // ISO-8601 UTC
+}
+
+export interface HolidayDatasetRelease {
+  id: string;
+  year: number;
+  stateCode: string;
+  version: string;
+  sourceOrganization: string;
+  officialNotificationUrl: string;
+  publicationDate: string;
+  recordCount: number;
+  appliedAt: string;
 }
 
 export interface PersonalEventRecord {

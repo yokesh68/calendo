@@ -89,7 +89,14 @@ export function computeMonthlyOverview(params: {
   const { year, monthIndex, monthHolidays, eventsCount, tasksCount, weekendPolicy } = params;
   const totalDays = new Date(year, monthIndex + 1, 0).getDate();
   const holidayDates = new Set(
-    monthHolidays.filter((h) => h.category !== 'bank').map((h) => h.holidayDate),
+    monthHolidays
+      .filter(
+        (h) =>
+          h.category !== 'bank' &&
+          !h.isRestricted &&
+          h.verificationStatus !== 'unverified',
+      )
+      .map((h) => h.holidayDate),
   );
 
   let offDaysEstimate = 0;

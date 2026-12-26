@@ -42,7 +42,7 @@ function makeTestDb(): DatabaseAdapter {
   return {
     execAsync: async () => undefined,
     runAsync: async (sql: string, params: SqlBindValue[] = []) => {
-      if (sql.includes('INSERT INTO schema_migrations')) migrations.add(1);
+      if (sql.includes('INSERT INTO schema_migrations')) migrations.add(sql.includes('VALUES (?, ?)') ? Number(params[0]) : 1);
       if (sql.includes('INSERT OR IGNORE INTO states')) {
         const code = String(params[0]);
         states.set(code, { code, name_en: String(params[1]), name_ta: String(params[2]) });
@@ -65,6 +65,14 @@ function makeTestDb(): DatabaseAdapter {
           isBankHoliday: Number(params[12]) === 1,
           goReference: params[13] ? String(params[13]) : null,
           updatedAt: String(params[14]),
+          countryCode: String(params[15] ?? 'IN'),
+          district: params[16] ? String(params[16]) : null,
+          officialNotificationUrl: params[17] ? String(params[17]) : null,
+          sourceOrganization: params[18] ? String(params[18]) : null,
+          publicationDate: params[19] ? String(params[19]) : null,
+          verificationStatus: String(params[20] ?? 'verified') as HolidayRecord['verificationStatus'],
+          isOptional: Number(params[21]) === 1,
+          datasetVersion: String(params[22] ?? '2026.2'),
         });
       }
       if (sql.includes('INSERT INTO personal_events')) {
@@ -114,7 +122,8 @@ function makeTestDb(): DatabaseAdapter {
     },
     getFirstAsync: async <T,>(sql: string, params: SqlBindValue[] = []): Promise<T | null> => {
       if (sql.includes('FROM schema_migrations')) {
-        return (migrations.has(1) ? { version: 1 } : null) as T | null;
+        const ver = sql.includes('version = 2') ? 2 : 1;
+        return (migrations.has(ver) ? { version: ver } : null) as T | null;
       }
       if (sql.includes('FROM states')) {
         return (states.get(String(params[0])) ?? null) as T | null;
@@ -123,7 +132,10 @@ function makeTestDb(): DatabaseAdapter {
         const year = Number(params[0]);
         const stateCode = String(params[1]);
         const cnt = [...holidays.values()].filter(
-          (h) => h.year === year && (h.stateCode === stateCode || h.scope === 'national'),
+          (h) =>
+            h.year === year &&
+            (h.stateCode === stateCode || h.scope === 'national') &&
+            (h.verificationStatus === 'verified' || h.verificationStatus === 'provisional'),
         ).length;
         return { cnt } as T;
       }
@@ -261,7 +273,7 @@ describe('HomeDashboard Integration', () => {
     expect(await findByText('Good Morning, Arjun')).toBeTruthy();
     expect(getByText('Tamil Nadu (TN) · Chennai')).toBeTruthy();
     expect(getAllByText('In 6 days').length).toBeGreaterThanOrEqual(1);
-    expect(getByTestId('stat-yearly-holidays').props.children).toBe(25);
+    expect(getByTestId('stat-yearly-holidays').props.children).toBe(29);
     expect(getByTestId('stat-today-events').props.children).toBe(0);
 
     // Quick-add a real event

@@ -32,6 +32,9 @@ function createInMemoryCalendoDb(): DatabaseAdapter {
         migrations.add(Number(params[0]));
         return { changes: 1 };
       }
+      if (sql.includes('INSERT OR REPLACE INTO holiday_dataset_releases')) {
+        return { changes: 1 };
+      }
       if (sql.includes('INSERT OR IGNORE INTO states')) {
         const code = String(params[0]);
         if (!states.has(code)) {
@@ -57,6 +60,14 @@ function createInMemoryCalendoDb(): DatabaseAdapter {
           isBankHoliday: Number(params[12]) === 1,
           goReference: params[13] ? String(params[13]) : null,
           updatedAt: String(params[14]),
+          countryCode: String(params[15] ?? 'IN'),
+          district: params[16] ? String(params[16]) : null,
+          officialNotificationUrl: params[17] ? String(params[17]) : null,
+          sourceOrganization: params[18] ? String(params[18]) : null,
+          publicationDate: params[19] ? String(params[19]) : null,
+          verificationStatus: String(params[20] ?? 'verified') as HolidayRecord['verificationStatus'],
+          isOptional: Number(params[21]) === 1,
+          datasetVersion: String(params[22] ?? '2026.2'),
         });
         return { changes: 1 };
       }
@@ -114,7 +125,8 @@ function createInMemoryCalendoDb(): DatabaseAdapter {
     },
     getFirstAsync: async <T,>(sql: string, params: SqlBindValue[] = []): Promise<T | null> => {
       if (sql.includes('FROM schema_migrations')) {
-        return (migrations.has(1) ? { version: 1 } : null) as T | null;
+        const ver = sql.includes('version = 2') ? 2 : 1;
+        return (migrations.has(ver) ? { version: ver } : null) as T | null;
       }
       if (sql.includes('FROM states')) {
         return (states.get(String(params[0])) ?? null) as T | null;
@@ -123,7 +135,10 @@ function createInMemoryCalendoDb(): DatabaseAdapter {
         const year = Number(params[0]);
         const stateCode = String(params[1]);
         const cnt = [...holidays.values()].filter(
-          (h) => h.year === year && (h.stateCode === stateCode || h.scope === 'national'),
+          (h) =>
+            h.year === year &&
+            (h.stateCode === stateCode || h.scope === 'national') &&
+            (h.verificationStatus === 'verified' || h.verificationStatus === 'provisional'),
         ).length;
         return { cnt } as T;
       }
@@ -269,7 +284,7 @@ describe('Dashboard Engine & Verified Holiday Seed Data', () => {
       weekendPolicy: 'sat_sun',
     });
     expect(janOverview.totalDays).toBe(31);
-    expect(janOverview.holidaysCount).toBe(6);
+    expect(janOverview.holidaysCount).toBe(7);
     expect(janOverview.offDaysEstimate).toBeGreaterThanOrEqual(10);
   });
 
@@ -285,7 +300,7 @@ describe('Dashboard Engine & Verified Holiday Seed Data', () => {
     expect(initial.selectedState.code).toBe('TN');
     expect(initial.nextUpcomingHoliday?.holiday.titleEn).toBe("New Year's Day");
     expect(initial.nextUpcomingHoliday?.daysRemaining).toBe(6);
-    expect(initial.totalYearlyHolidays).toBe(25);
+    expect(initial.totalYearlyHolidays).toBe(29);
     expect(initial.todayEvents).toHaveLength(0);
     expect(initial.pendingTasksCount).toBe(0);
     expect(initial.completedTasksCount).toBe(0);
