@@ -5,7 +5,7 @@
 - **Platform**: Android (Primary), India (Primary Country), Tamil Nadu (Initial State)
 - **Languages**: English (`en`) and Tamil (`ta`)
 - **Target Stack**: React Native + Expo + TypeScript, Supabase (PostgreSQL), Expo SQLite, Expo EAS Build
-- **Current Phase**: **Phase 11 — Interactive Calendar Engine** (Completed)
+- **Current Phase**: **Phase 12 — Personal Events & Calendar Management** (Completed)
 
 ---
 
@@ -107,8 +107,8 @@ Studied functional patterns across five reference products while keeping Calendo
 - [x] **Phase 8**: Holiday Data Management, Protected Admin Workflow, CRUD, Imports, Duplicate Detection & Audit History
 - [x] **Phase 9**: Complete Government Holiday Directory (Filters, Search, Sorting, Live & Grouped Monthly Views, Verification Badges)
 - [x] **Phase 10**: Holiday Details Screen (Full Provenance, Favorites, Personal Plans, Reminders, Share, View in Calendar, Non-Gov Disclaimer)
-- [x] **Phase 11**: Interactive Calendar Engine (Month, Week, Day, Year Views, Timezone-Safe Civil Date Math, Multi-Color Events, Task Indicators & Detail Preview) *(Current Phase)*
-- [ ] **Phase 12**: Regional Tamil Nadu Festivals & Daily Cultural / Panchangam Info Module
+- [x] **Phase 11**: Interactive Calendar Engine (Month, Week, Day, Year Views, Timezone-Safe Civil Date Math, Multi-Color Events, Task Indicators & Detail Preview)
+- [x] **Phase 12**: Personal Events & Calendar Management (11-Field Event Schema, Create/Edit/Delete/Duplicate/View Details/Search, Strict Separation from Official Holidays) *(Current Phase)*
 - [ ] **Phase 13**: Long Weekend Finder & Bridge-Day Leave Calculator
 - [ ] **Phase 14**: Smart Holiday Planner (Leave Budget, RL Quota Tracker & Trip/Leave Plans)
 - [ ] **Phase 15**: Personal Event Management (CRUD, Categories, Recurrence & Holiday Conflict Alerts)
@@ -334,3 +334,20 @@ Studied functional patterns across five reference products while keeping Calendo
   - `npm test` (`jest --watchAll=false`) — 17 test suites passed, 45/45 tests passed (`calendarEngine.test.ts`, `InteractiveCalendar.test.tsx`, plus all Phase 3–10 suites).
 - **Errors remaining**: None.
 - **Next phase requirements (Phase 12)**: Proceed with the next requested phase (Regional Festivals / Tamil Calendar & Bilingual Localization / Long Weekend Finder).
+
+---
+
+## 18. Phase 12 Report Summary
+
+- **Work completed**: Implemented complete Personal Events & Calendar Management with strict separation from official government holidays (`personal_events` table vs `holidays` table): added SQLite migration `005_personal_events_full_fields.ts` (`end_date`, `reminder_minutes`, `repeat_frequency`, `idx_events_user_range`), updated `PersonalEventRecord` & `EventRepeatFrequency` types, expanded `eventRepository.ts` with full CRUD + soft delete + duplicate (`createPersonalEvent`, `updatePersonalEvent`, `deletePersonalEvent`, `duplicatePersonalEvent`, `getPersonalEventById`, `listAllPersonalEvents`), created `personalEventService.ts` (`validatePersonalEventForm`, `doesPersonalEventOccurOnDate`, `expandEventsForCalendarDate`, `searchPersonalEventsList`, reminder & repeat formatters), built reusable `EventFormSheet.tsx` (all 11 fields: title, description, start date, end date, start time, end time, all-day toggle, category, color, reminder, repeat frequency + optional location), built `EventDetailSheet.tsx`, built `PersonalEventsManager.tsx` in `app/(tabs)/plans.tsx` with live search & category filters, integrated multi-day and recurring expansion + full management actions into `calendarEngineService.ts` and `InteractiveCalendar.tsx`, and added unit + integration tests.
+- **Files created or modified**:
+  - Created `Source-Code/database/migrations/005_personal_events_full_fields.ts`, `services/events/personalEventService.ts`, `features/events/EventFormSheet.tsx`, `features/events/EventDetailSheet.tsx`, `features/events/PersonalEventsManager.tsx`
+  - Created `Source-Code/tests/unit/personalEventService.test.ts`, `tests/integration/PersonalEventsManager.test.tsx`
+  - Updated `Source-Code/types/calendar.ts`, `database/sqliteClient.ts`, `database/repositories/eventRepository.ts`, `services/calendar/calendarEngineService.ts`, `features/calendar/InteractiveCalendar.tsx`, `app/(tabs)/plans.tsx`, `tests/unit/calendarEngine.test.ts`, `tests/unit/dashboardEngine.test.ts`, `tests/integration/HomeDashboard.test.tsx`, `tests/integration/InteractiveCalendar.test.tsx`, `DEVELOPMENT_PROGRESS.md`
+- **Dependencies added**: None.
+- **Features implemented**: 11-field Personal Event creation & editing (title, description, startDate, endDate, startTime, endTime, isAllDay, category, colorHex, reminderMinutes, repeatFrequency), create, edit, soft-delete with confirmation, duplicate (`(Copy)`), view full event details, search events & filter by category, multi-day & recurring date expansion across calendar views, and strict isolation from official `holidays`.
+- **Tests performed**:
+  - `npm run typecheck` (`tsc --noEmit`) — passed with 0 errors.
+  - `npm test` (`jest --watchAll=false`) — 19 test suites passed, 48/48 tests passed (`personalEventService.test.ts`, `PersonalEventsManager.test.tsx`, plus all Phase 3–11 suites).
+- **Errors remaining**: None.
+- **Next phase requirements (Phase 13)**: Proceed with the next requested phase (Task & Milestone Management / Notification & Reminder System / Long Weekend Finder / Localization).

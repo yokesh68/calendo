@@ -75,16 +75,19 @@ function makeCalendarDb(): DatabaseAdapter {
           userId: String(params[1]),
           linkedHolidayId: null,
           title: String(params[3]),
-          notes: null,
+          notes: params[4] ? String(params[4]) : null,
           location: params[5] ? String(params[5]) : null,
           category: String(params[6]),
           colorHex: String(params[7]),
           startDate: String(params[8]),
-          startTime: params[9] ? String(params[9]) : null,
-          endTime: null,
-          isAllDay: Number(params[10]) === 1,
-          createdAt: String(params[11]),
-          updatedAt: String(params[12]),
+          endDate: String(params[9] ?? params[8]),
+          startTime: params[10] ? String(params[10]) : null,
+          endTime: params[11] ? String(params[11]) : null,
+          isAllDay: Number(params[12]) === 1,
+          reminderMinutes: params[13] !== null && params[13] !== undefined ? Number(params[13]) : null,
+          repeatFrequency: (params[14] ? String(params[14]) : 'none') as PersonalEventRecord['repeatFrequency'],
+          createdAt: String(params[15]),
+          updatedAt: String(params[16]),
           deletedAt: null,
         });
       }
@@ -231,14 +234,19 @@ describe('InteractiveCalendar Integration (Phase 11)', () => {
 
     // 3. Create a multi-color Personal Event & Task on 2026-01-15
     await fireEvent.press(getByText('+ Event'));
-    await fireEvent.changeText(getByPlaceholderText('Team Sync or Temple Visit'), 'Pongal Celebration');
+    await fireEvent.changeText(
+      getByPlaceholderText('Family Trip, Doctor Visit, Team Offsite...'),
+      'Pongal Celebration',
+    );
     await fireEvent.press(getByText('Violet'));
     await fireEvent.press(getByText('Save Event'));
     expect(await findByText('Pongal Celebration')).toBeTruthy();
 
     // Open Event Detail Preview sheet & confirm Holiday Overlap notice
     await fireEvent.press(getByText('Pongal Celebration'));
-    expect(await findByText('Holiday Overlap: Pongal')).toBeTruthy();
+    expect(
+      await findByText('Holiday Overlap: Pongal (official holiday remains separate)'),
+    ).toBeTruthy();
     await fireEvent.press(getByText('Close'));
 
     await fireEvent.press(getByText('+ Task'));

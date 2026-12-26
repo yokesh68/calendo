@@ -10,6 +10,7 @@ import {
   CalendarLegend,
   Card,
   Chip,
+  ConfirmDialog,
   EmptyState,
   ErrorState,
   HeaderBar,
@@ -20,7 +21,10 @@ import {
 } from '../../components';
 import {
   createPersonalEvent,
+  deletePersonalEvent,
+  duplicatePersonalEvent,
   listEventsForYear,
+  updatePersonalEvent,
 } from '../../database/repositories/eventRepository';
 import { getHolidaysByYear } from '../../database/repositories/holidayRepository';
 import {
@@ -48,6 +52,8 @@ import {
   shiftYearMonth,
   toLocalCivilIsoDate,
 } from '../../utils/calendarDateUtils';
+import { EventDetailSheet } from '../events/EventDetailSheet';
+import { EventFormSheet, type EventFormSubmitPayload } from '../events/EventFormSheet';
 
 export type CalendarViewMode = 'month' | 'week' | 'day' | 'year';
 
@@ -62,15 +68,6 @@ const VIEW_TABS: { value: CalendarViewMode; label: string }[] = [
   { value: 'week', label: 'Week' },
   { value: 'day', label: 'Day' },
   { value: 'year', label: 'Year' },
-];
-
-const EVENT_COLORS = [
-  { label: 'Cobalt', hex: '#2563EB' },
-  { label: 'Emerald', hex: '#16A34A' },
-  { label: 'Amber', hex: '#F59E0B' },
-  { label: 'Violet', hex: '#7C3AED' },
-  { label: 'Teal', hex: '#0F766E' },
-  { label: 'Crimson', hex: '#DC2626' },
 ];
 
 const TASK_PRIORITIES: TaskPriority[] = ['low', 'medium', 'high'];
@@ -100,18 +97,11 @@ export function InteractiveCalendar({
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  // Event Detail Preview sheet
   const [previewEvent, setPreviewEvent] = useState<PersonalEventRecord | null>(null);
-
-  // Create Event sheet
   const [eventFormOpen, setEventFormOpen] = useState(false);
-  const [eventTitle, setEventTitle] = useState('');
-  const [eventTime, setEventTime] = useState('');
-  const [eventLocation, setEventLocation] = useState('');
-  const [eventColorHex, setEventColorHex] = useState(EVENT_COLORS[0]!.hex);
-  const [eventErr, setEventErr] = useState<string | null>(null);
+  const [editingEvent, setEditingEvent] = useState<PersonalEventRecord | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<PersonalEventRecord | null>(null);
 
-  // Create Task sheet
   const [taskFormOpen, setTaskFormOpen] = useState(false);
   const [taskTitle, setTaskTitle] = useState('');
   const [taskPriority, setTaskPriority] = useState<TaskPriority>('medium');
@@ -223,30 +213,32 @@ export function InteractiveCalendar({
   };
 
   const handleShiftDay = (deltaDays: number) => {
-    const nextIso = addDaysCivil(selectedIso, deltaDays);
-    handleSelectDate(nextIso);
+    handleSelectDate(addDaysCivil(selectedIso, deltaDays));
   };
 
-  const handleSaveEvent = async () => {
+  const handleSubmitEvent = async (payload: EventFormSubmitPayload) => {
     if (!db) return;
-    if (!eventTitle.trim()) {
-      setEventErr('Event title is required.');
-      return;
+    if (editingEvent) {
+      await updatePersonalEvent(db, editingEvent.id, payload);
+    } else {
+      await createPersonalEvent(db, { userId: profile.id, ...payload });
     }
-    setEventErr(null);
-    await createPersonalEvent(db, {
-      userId: profile.id,
-      title: eventTitle,
-      startDate: selectedIso,
-      startTime: eventTime.trim() || null,
-      location: eventLocation.trim() || null,
-      colorHex: eventColorHex,
-      isAllDay: !eventTime.trim(),
-    });
-    setEventFormOpen(false);
-    setEventTitle('');
-    setEventTime('');
-    setEventLocation('');
+    setEditingEvent(null);
+    await loadCalendarData();
+  };
+
+  const handleDuplicateEvent = async (evt: PersonalEventRecord) => {
+    if (!db) return;
+    await duplicatePersonalEvent(db, evt.id);
+    setPreviewEvent(null);
+    await loadCalendarData();
+  };
+
+  const handleDeleteEvent = async () => {
+    if (!db || !deleteTarget) return;
+    await deletePersonalEvent(db, deleteTarget.id);
+    setDeleteTarget(null);
+    setPreviewEvent(null);
     await loadCalendarData();
   };
 
@@ -303,10 +295,8 @@ export function InteractiveCalendar({
           contentContainerStyle={{ padding: spacing.screenPadding, gap: spacing.md, paddingBottom: spacing.xxxl }}
           showsVerticalScrollIndicator={false}
         >
-          {/* 4-Mode View Switcher */}
           <SegmentedTabs options={VIEW_TABS} value={viewMode} onChange={setViewMode} />
 
-          {/* MONTHLY VIEW */}
           {viewMode === 'month' ? (
             <Card variant="elevated" padding="md" style={{ gap: spacing.sm }} testID="calendar-monthly-view">
               <CalendarHeader
@@ -320,7 +310,6 @@ export function InteractiveCalendar({
             </Card>
           ) : null}
 
-          {/* WEEKLY VIEW */}
           {viewMode === 'week' ? (
             <Card variant="elevated" padding="md" style={{ gap: spacing.md }} testID="calendar-weekly-view">
               <View style={styles.spaceBetween}>
@@ -384,7 +373,6 @@ export function InteractiveCalendar({
             </Card>
           ) : null}
 
-          {/* DAILY VIEW HEADER */}
           {viewMode === 'day' ? (
             <Card variant="elevated" padding="md" style={{ gap: spacing.sm }} testID="calendar-daily-view">
               <View style={styles.spaceBetween}>
@@ -403,7 +391,6 @@ export function InteractiveCalendar({
             </Card>
           ) : null}
 
-          {/* YEARLY OVERVIEW */}
           {viewMode === 'year' ? (
             <View style={{ gap: spacing.md }} testID="calendar-yearly-view">
               <Card variant="elevated" padding="md">
@@ -449,7 +436,6 @@ export function InteractiveCalendar({
             </View>
           ) : null}
 
-          {/* SELECTED DAY DETAILS & AGENDA (Shown in Month, Week, and Day views) */}
           {viewMode !== 'year' ? (
             <View style={{ gap: spacing.sm }} testID="selected-day-agenda">
               <View style={styles.spaceBetween}>
@@ -465,7 +451,7 @@ export function InteractiveCalendar({
                     variant="primary"
                     size="sm"
                     onPress={() => {
-                      setEventErr(null);
+                      setEditingEvent(null);
                       setEventFormOpen(true);
                     }}
                   />
@@ -481,7 +467,6 @@ export function InteractiveCalendar({
                 </View>
               </View>
 
-              {/* Holidays on Selected Date */}
               {selectedHolidays.map((h) => (
                 <Card
                   key={h.id}
@@ -500,7 +485,6 @@ export function InteractiveCalendar({
                 </Card>
               ))}
 
-              {/* Personal Events on Selected Date (Multi-color + Detail Preview trigger) */}
               {selectedEvents.map((evt) => (
                 <Card
                   key={evt.id}
@@ -527,7 +511,6 @@ export function InteractiveCalendar({
                 </Card>
               ))}
 
-              {/* Tasks on Selected Date */}
               {selectedTasks.map((task) => (
                 <Card
                   key={task.id}
@@ -564,104 +547,41 @@ export function InteractiveCalendar({
         </ScrollView>
       )}
 
-      {/* Event Detail Preview BottomSheet */}
-      <BottomSheet
+      <EventDetailSheet
         visible={Boolean(previewEvent)}
-        title={previewEvent?.title ?? ''}
-        subtitle={previewEvent ? formatCivilDisplayDate(previewEvent.startDate) : ''}
+        event={previewEvent}
+        overlappingHolidays={previewEvent ? (holidaysByDate.get(previewEvent.startDate) ?? []) : []}
         onClose={() => setPreviewEvent(null)}
-        footer={
-          <Button title="Close" variant="primary" size="sm" onPress={() => setPreviewEvent(null)} />
-        }
-      >
-        {previewEvent ? (
-          <View style={{ gap: spacing.sm }}>
-            <View style={{ flexDirection: 'row', alignItems: 'center', gap: 8 }}>
-              <View style={[styles.swatchLg, { backgroundColor: previewEvent.colorHex }]} />
-              <Badge label={previewEvent.category.toUpperCase()} tone="primary" />
-              <Badge
-                label={previewEvent.isAllDay ? 'All Day' : previewEvent.startTime ?? 'Timed'}
-                tone="neutral"
-              />
-            </View>
+        onEdit={(evt) => {
+          setPreviewEvent(null);
+          setEditingEvent(evt);
+          setEventFormOpen(true);
+        }}
+        onDuplicate={(evt) => void handleDuplicateEvent(evt)}
+        onDelete={(evt) => setDeleteTarget(evt)}
+      />
 
-            {previewEvent.location ? (
-              <AppText variant="body" color="textSecondary">
-                Location: {previewEvent.location}
-              </AppText>
-            ) : null}
-
-            {previewEvent.notes ? (
-              <AppText variant="body">{previewEvent.notes}</AppText>
-            ) : (
-              <AppText variant="caption" color="textMuted">
-                No extra notes added for this event.
-              </AppText>
-            )}
-
-            {(holidaysByDate.get(previewEvent.startDate) ?? []).length > 0 ? (
-              <Card variant="outlined" style={{ borderColor: colors.warning, backgroundColor: colors.warningSoft }}>
-                <AppText variant="caption" color="warning">
-                  Holiday Overlap: {(holidaysByDate.get(previewEvent.startDate) ?? [])[0]!.titleEn}
-                </AppText>
-              </Card>
-            ) : null}
-          </View>
-        ) : null}
-      </BottomSheet>
-
-      {/* Add Multi-Color Personal Event Sheet */}
-      <BottomSheet
+      <EventFormSheet
         visible={eventFormOpen}
-        title="Add Personal Event"
-        subtitle={formatCivilDisplayDate(selectedIso)}
-        onClose={() => setEventFormOpen(false)}
-        footer={
-          <>
-            <Button title="Cancel" variant="outline" size="sm" onPress={() => setEventFormOpen(false)} />
-            <Button title="Save Event" variant="primary" size="sm" onPress={() => void handleSaveEvent()} />
-          </>
-        }
-      >
-        {eventErr ? (
-          <AppText variant="caption" color="error">
-            {eventErr}
-          </AppText>
-        ) : null}
-        <Input
-          label="Event Title"
-          value={eventTitle}
-          onChangeText={setEventTitle}
-          placeholder="Team Sync or Temple Visit"
-        />
-        <Input
-          label="Time (Optional)"
-          value={eventTime}
-          onChangeText={setEventTime}
-          placeholder="09:30"
-        />
-        <Input
-          label="Location (Optional)"
-          value={eventLocation}
-          onChangeText={setEventLocation}
-          placeholder="Chennai"
-        />
-        <View style={{ gap: spacing.xs }}>
-          <AppText variant="label">Event Color</AppText>
-          <View style={styles.chipWrap}>
-            {EVENT_COLORS.map((c) => (
-              <Chip
-                key={c.hex}
-                label={c.label}
-                selected={eventColorHex === c.hex}
-                onPress={() => setEventColorHex(c.hex)}
-              />
-            ))}
-          </View>
-        </View>
-      </BottomSheet>
+        editingEvent={editingEvent}
+        defaultDateIso={selectedIso}
+        onClose={() => {
+          setEventFormOpen(false);
+          setEditingEvent(null);
+        }}
+        onSubmit={handleSubmitEvent}
+      />
 
-      {/* Add Task Sheet */}
+      <ConfirmDialog
+        visible={Boolean(deleteTarget)}
+        title="Delete Personal Event?"
+        message={`Delete "${deleteTarget?.title ?? ''}"? Official holiday records are unaffected.`}
+        confirmLabel="Delete"
+        destructive
+        onCancel={() => setDeleteTarget(null)}
+        onConfirm={() => void handleDeleteEvent()}
+      />
+
       <BottomSheet
         visible={taskFormOpen}
         title="Add Task"
@@ -754,11 +674,6 @@ const styles = StyleSheet.create({
   swatch: {
     width: 10,
     height: 10,
-    borderRadius: 999,
-  },
-  swatchLg: {
-    width: 16,
-    height: 16,
     borderRadius: 999,
   },
   chipWrap: {

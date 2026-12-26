@@ -16,6 +16,16 @@ export type VerificationStatus = 'verified' | 'provisional' | 'unverified';
 
 export type TaskPriority = 'low' | 'medium' | 'high';
 
+export type EventRepeatFrequency = 'none' | 'daily' | 'weekly' | 'monthly' | 'yearly';
+
+export type PersonalEventCategory =
+  | 'personal'
+  | 'family'
+  | 'work'
+  | 'travel'
+  | 'health'
+  | 'observance';
+
 export interface IndianStateInfo {
   code: string;
   nameEn: string;
@@ -66,14 +76,17 @@ export interface PersonalEventRecord {
   userId: string;
   linkedHolidayId: string | null;
   title: string;
-  notes: string | null;
+  notes: string | null; // description
   location: string | null;
-  category: string;
+  category: PersonalEventCategory | string;
   colorHex: string;
   startDate: string; // YYYY-MM-DD
+  endDate: string; // YYYY-MM-DD
   startTime: string | null; // HH:mm
-  endTime: string | null;
+  endTime: string | null; // HH:mm
   isAllDay: boolean;
+  reminderMinutes: number | null;
+  repeatFrequency: EventRepeatFrequency;
   createdAt: string;
   updatedAt: string;
   deletedAt: string | null;

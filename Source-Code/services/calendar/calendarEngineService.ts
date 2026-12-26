@@ -12,6 +12,7 @@ import {
   shiftYearMonth,
   WEEKDAY_SHORT_EN,
 } from '../../utils/calendarDateUtils';
+import { doesPersonalEventOccurOnDate } from '../events/personalEventService';
 
 export interface CalendarDaySummary {
   isoDate: string;
@@ -137,9 +138,34 @@ export function groupItemsByDate(params: {
     holidaysByDate.set(h.holidayDate, list);
   }
   for (const e of params.events) {
-    const list = eventsByDate.get(e.startDate) ?? [];
-    list.push(e);
-    eventsByDate.set(e.startDate, list);
+    if (e.repeatFrequency === 'none' && e.endDate === e.startDate) {
+      const list = eventsByDate.get(e.startDate) ?? [];
+      list.push(e);
+      eventsByDate.set(e.startDate, list);
+    } else if (e.repeatFrequency === 'none') {
+      let cur = e.startDate;
+      let guard = 0;
+      while (cur <= e.endDate && guard < 366) {
+        const list = eventsByDate.get(cur) ?? [];
+        list.push(e);
+        eventsByDate.set(cur, list);
+        cur = addDaysCivil(cur, 1);
+        guard += 1;
+      }
+    } else {
+      // Expand recurring events within the year of their startDate or holidays present
+      const yearRef = params.holidays[0]?.year ?? Number(e.startDate.slice(0, 4));
+      let cur = formatIsoDateParts(yearRef, 1, 1);
+      const endOfYear = formatIsoDateParts(yearRef, 12, 31);
+      while (cur <= endOfYear) {
+        if (doesPersonalEventOccurOnDate(e, cur)) {
+          const list = eventsByDate.get(cur) ?? [];
+          list.push(e);
+          eventsByDate.set(cur, list);
+        }
+        cur = addDaysCivil(cur, 1);
+      }
+    }
   }
   for (const t of params.tasks) {
     if (!t.dueDate) continue;
