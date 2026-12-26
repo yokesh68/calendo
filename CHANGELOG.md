@@ -4,6 +4,25 @@ All notable commit-by-commit progressions for this project are documented in thi
 
 ---
 
+## [9643742] - 2026-12-26 15:26:56 IST
+
+- **Progression**: `3c67566` --> `686e463` --> `9643742`
+- **Old Commit Hash**: `3c67566` (changelog commit: `686e463`)
+- **New Commit Hash**: `9643742`
+- **Timestamp (IST)**: `2026-12-26 15:26:56 IST`
+- **Commit Message**: `feat(phase-12): implement 11-field Personal Events CRUD, recurrence, search, and calendar management`
+
+### Progression Summary
+Added SQLite migration 005 and updated PersonalEventRecord types and eventRepository for all 11 event fields, soft delete, and duplication.
+Built EventFormSheet, EventDetailSheet, and PersonalEventsManager in My Plans with search, category filter, and InteractiveCalendar integration.
+Enforced strict separation from official holiday records across schema, services, and UI, verified with 19/19 suites and 48/48 tests passing.
+
+### Keylogger Report
+Checked setup/keylogger/Windows/logs/2026-12-26__15-03-50.log.
+Log captures typing the Phase 12 personal events and calendar management prompt with all 11 event fields, CRUD actions, holiday separation, and commit.
+
+---
+
 ## [3c67566] - 2026-12-26 15:10:05 IST
 
 - **Progression**: `9f3dc24` --> `f9280dd` --> `3c67566`
